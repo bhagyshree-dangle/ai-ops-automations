@@ -27,8 +27,8 @@ One calm email replaces the scroll. Every meeting has a prep note, only emails t
 4. Claude writes the brief against the executive's quarterly priorities
 5. The brief lands in the executive's inbox
 
-## Estimated impact
-**3 hrs saved a week.** Assumes about 35 minutes a day across the executive and assistant on inbox triage and meeting prep.
+## Measured impact
+**11 sec per brief, vs 10 min by hand.** Measured: median of 3 runs building a brief from a sample calendar, inbox and news (11.0 sec). All 12 checks passed: the urgent contract email was flagged and the newsletter was not. Manual time is my own experience preparing executive briefs. See [`benchmarks/`](../benchmarks/) for the raw results.
 
 ## Build it yourself in 15 minutes
 1. **Get n8n.** Use n8n Cloud (free trial) or self host it. Use a recent n8n 1.x; these workflows were imported and checked against n8n 1.123.
@@ -51,7 +51,7 @@ One calm email replaces the scroll. Every meeting has a prep note, only emails t
 * Why it matters (10 to 20 sec): "This is my actual job."
 * Live run (20 to 60 sec): Press Test workflow. Make sure the connected calendar has events today. Switch to n8n and narrate each node as it lights up: 7am, Calendar, Inbox, News, Claude brief, Executive inbox.
 * Result (60 to 85 sec): Show the output (email, sheet or draft). Say: "One calm email replaces the scroll."
-* Impact (85 to 100 sec): "Estimated 3 hrs saved a week. Assumes about 35 minutes a day across the executive and assistant on inbox triage and meeting prep."
+* Impact (85 to 100 sec): "Estimated 11 sec per brief, vs 10 min by hand. Measured: median of 3 runs building a brief from a sample calendar, inbox and news (11."
 * Close (100 to 110 sec): "The workflow is on my GitHub, ready to import. I am Bugs, and I build operations that run themselves."
 
 ---

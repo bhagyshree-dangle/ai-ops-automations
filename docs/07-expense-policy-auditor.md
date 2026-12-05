@@ -27,8 +27,8 @@ Every receipt is checked in seconds against the same rules. The policy lives in 
 4. Every claim is logged in Google Sheets
 5. Anything outside policy goes back to the employee with the exact reason
 
-## Estimated impact
-**30 hrs saved a month.** Assumes 500 receipts a month at about 4 minutes each to check by hand.
+## Measured impact
+**2 sec per receipt, vs 5 min by hand.** Measured: median of 3 runs reading a sample receipt as text (1.7 sec); reading a photo adds a few seconds. All 15 checks passed: exact total, 2 guests, alcohol caught and the meal cap breach flagged. Manual time is my own experience. See [`benchmarks/`](../benchmarks/) for the raw results.
 
 ## Build it yourself in 15 minutes
 1. **Get n8n.** Use n8n Cloud (free trial) or self host it. Use a recent n8n 1.x; these workflows were imported and checked against n8n 1.123.
@@ -51,7 +51,7 @@ Every receipt is checked in seconds against the same rules. The policy lives in 
 * Why it matters (10 to 20 sec): "My payroll years at ADP taught me that reconciliation errors cost real money."
 * Live run (20 to 60 sec): Email samples/sample-receipt.pdf to the expenses address. Switch to n8n and narrate each node as it lights up: Receipt email, Split files, Claude vision, Policy rules, Claims log, Employee reply.
 * Result (60 to 85 sec): Show the output (email, sheet or draft). Say: "Every receipt is checked in seconds against the same rules."
-* Impact (85 to 100 sec): "Estimated 30 hrs saved a month. Assumes 500 receipts a month at about 4 minutes each to check by hand."
+* Impact (85 to 100 sec): "Estimated 2 sec per receipt, vs 5 min by hand. Measured: median of 3 runs reading a sample receipt as text (1."
 * Close (100 to 110 sec): "The workflow is on my GitHub, ready to import. I am Bugs, and I build operations that run themselves."
 
 ---

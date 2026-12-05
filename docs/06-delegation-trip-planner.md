@@ -27,8 +27,8 @@ The organiser gets a full first draft in minutes and spends their time checking,
 4. Every traveller gets a row in the Visa Tracker
 5. A personal note per traveller is saved as a Gmail draft
 
-## Estimated impact
-**Days to minutes for the first draft.** From my own experience planning a 16 person delegation. The plan still needs a human check, especially for visas.
+## Measured impact
+**40 sec per trip plan, vs 40 to 60 min by hand.** Measured: median of 3 runs planning a 6 person, 5 nationality trip (39.9 sec). All 12 checks passed: a visa line with an official source for every nationality and every traveller roomed. Visa guidance still needs a human check. Manual time is from my own delegation planning. See [`benchmarks/`](../benchmarks/) for the raw results.
 
 ## Build it yourself in 15 minutes
 1. **Get n8n.** Use n8n Cloud (free trial) or self host it. Use a recent n8n 1.x; these workflows were imported and checked against n8n 1.123.
@@ -51,7 +51,7 @@ The organiser gets a full first draft in minutes and spends their time checking,
 * Why it matters (10 to 20 sec): "I delivered a 16 person international delegation to Johannesburg on a fixed deadline with zero missed logistics."
 * Live run (20 to 60 sec): Open the form and paste the travellers from samples/travellers.txt. Switch to n8n and narrate each node as it lights up: Trip form, Travellers, Claude plans, Master plan, Visa tracker, Personal drafts.
 * Result (60 to 85 sec): Show the output (email, sheet or draft). Say: "The organiser gets a full first draft in minutes and spends their time checking, not building."
-* Impact (85 to 100 sec): "Estimated Days to minutes for the first draft. From my own experience planning a 16 person delegation."
+* Impact (85 to 100 sec): "Estimated 40 sec per trip plan, vs 40 to 60 min by hand. Measured: median of 3 runs planning a 6 person, 5 nationality trip (39."
 * Close (100 to 110 sec): "The workflow is on my GitHub, ready to import. I am Bugs, and I build operations that run themselves."
 
 ---

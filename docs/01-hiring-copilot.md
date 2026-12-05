@@ -27,8 +27,8 @@ Every candidate is judged on the same must haves, with the exact CV line that pr
 4. Every candidate is logged with score, strengths and gaps
 5. Score of 75 or more: the hiring manager gets a brief and an interview invite waits in Gmail Drafts
 
-## Estimated impact
-**14 hrs saved per role.** Assumes 150 CVs at 6 minutes each by hand, versus a manager reading about 20 shortlists at 3 minutes each. Claude cost is roughly a few US cents per CV.
+## Measured impact
+**8 sec per CV, vs 5 to 10 min by hand.** Measured: median of 3 Claude runs scoring a sample CV against 4 must haves (7.7 sec), all 12 accuracy checks passed. Manual time is my own experience screening CVs. Across 150 CVs that is about 20 minutes instead of 12 to 25 hours. See [`benchmarks/`](../benchmarks/) for the raw results.
 
 ## Build it yourself in 15 minutes
 1. **Get n8n.** Use n8n Cloud (free trial) or self host it. Use a recent n8n 1.x; these workflows were imported and checked against n8n 1.123.
@@ -51,7 +51,7 @@ Every candidate is judged on the same must haves, with the exact CV line that pr
 * Why it matters (10 to 20 sec): "I ran hiring end to end at Bright Minds (a 25+ person team) and I am now sourcing MBA graduates for a management trainee program."
 * Live run (20 to 60 sec): Open the form URL from the Candidate applies node, apply for a role that exists in Roles and upload samples/sample-cv.pdf. Switch to n8n and narrate each node as it lights up: Form + CV, Read PDF, Job spec, Claude scores, Sheet log, Manager brief.
 * Result (60 to 85 sec): Show the output (email, sheet or draft). Say: "Every candidate is judged on the same must haves, with the exact CV line that proves each one."
-* Impact (85 to 100 sec): "Estimated 14 hrs saved per role. Assumes 150 CVs at 6 minutes each by hand, versus a manager reading about 20 shortlists at 3 minutes each."
+* Impact (85 to 100 sec): "Estimated 8 sec per CV, vs 5 to 10 min by hand. Measured: median of 3 Claude runs scoring a sample CV against 4 must haves (7."
 * Close (100 to 110 sec): "The workflow is on my GitHub, ready to import. I am Bugs, and I build operations that run themselves."
 
 ---

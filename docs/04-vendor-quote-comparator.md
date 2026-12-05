@@ -27,8 +27,8 @@ Totals are calculated by code, never guessed by AI. Each vendor is scored on pri
 4. Claude drafts a negotiation email to the preferred vendor
 5. The ranked comparison is emailed to you and logged in Google Sheets
 
-## Estimated impact
-**2% to 5% price improvement.** Illustrative: asking the preferred vendor to match a competing offer. On AED 500,000 of yearly spend, every 2% is AED 10,000. Plus about 2 hours saved per comparison.
+## Measured impact
+**5 sec for 3 quotes, vs 10 min by hand.** Measured: median of 3 runs extracting 3 sample quotes (5.1 sec). All 15 checks passed: every total matched to the dirham (AED 128,500, 122,000 and 136,000) and both gaps in the cheapest quote were caught. Manual time is my own experience. See [`benchmarks/`](../benchmarks/) for the raw results.
 
 ## Build it yourself in 15 minutes
 1. **Get n8n.** Use n8n Cloud (free trial) or self host it. Use a recent n8n 1.x; these workflows were imported and checked against n8n 1.123.
@@ -51,7 +51,7 @@ Totals are calculated by code, never guessed by AI. Each vendor is scored on pri
 * Why it matters (10 to 20 sec): "I manage vendors, billing and event budgets."
 * Live run (20 to 60 sec): Open the form and upload the three PDFs in samples/quotes/. Switch to n8n and narrate each node as it lights up: Upload PDFs, Read quotes, Claude extracts, Code calculates, Claude negotiates, Ranked email.
 * Result (60 to 85 sec): Show the output (email, sheet or draft). Say: "Totals are calculated by code, never guessed by AI."
-* Impact (85 to 100 sec): "Estimated 2% to 5% price improvement. Illustrative: asking the preferred vendor to match a competing offer."
+* Impact (85 to 100 sec): "Estimated 5 sec for 3 quotes, vs 10 min by hand. Measured: median of 3 runs extracting 3 sample quotes (5."
 * Close (100 to 110 sec): "The workflow is on my GitHub, ready to import. I am Bugs, and I build operations that run themselves."
 
 ---

@@ -27,8 +27,8 @@ Leadership gets one page every Monday: the top themes, their share of complaints
 4. A CAPA Tracker row is created with corrective action, preventive action, owner role and success measure
 5. Each complaint is tagged with its theme and leadership gets the summary by email
 
-## Estimated impact
-**5 hrs saved a week.** Assumes a quality lead spends about 6 hours a week reading and grouping 200 complaints by hand.
+## Measured impact
+**18 sec for a batch of complaints, vs 30 min by hand.** Measured: median of 3 runs grouping 12 sample complaints into root causes with 5 whys and CAPA (18.3 sec). All 12 checks passed, every complaint assigned to a theme. Manual time is my own experience analysing about 20 complaints. See [`benchmarks/`](../benchmarks/) for the raw results.
 
 ## Build it yourself in 15 minutes
 1. **Get n8n.** Use n8n Cloud (free trial) or self host it. Use a recent n8n 1.x; these workflows were imported and checked against n8n 1.123.
@@ -51,7 +51,7 @@ Leadership gets one page every Monday: the top themes, their share of complaints
 * Why it matters (10 to 20 sec): "Root cause analysis and CAPA were my daily work for years at WNS, where I lifted audit accuracy by up to 20%."
 * Live run (20 to 60 sec): Import samples/complaints.csv into the Complaints tab, then press Test workflow. Switch to n8n and narrate each node as it lights up: Complaints sheet, Bundle week, Claude 5 whys, CAPA tracker, Tag complaints, Leadership email.
 * Result (60 to 85 sec): Show the output (email, sheet or draft). Say: "Leadership gets one page every Monday: the top themes, their share of complaints, the true root cause and what to fix now versus what stops it coming back."
-* Impact (85 to 100 sec): "Estimated 5 hrs saved a week. Assumes a quality lead spends about 6 hours a week reading and grouping 200 complaints by hand."
+* Impact (85 to 100 sec): "Estimated 18 sec for a batch of complaints, vs 30 min by hand. Measured: median of 3 runs grouping 12 sample complaints into root causes with 5 whys and CAPA (18."
 * Close (100 to 110 sec): "The workflow is on my GitHub, ready to import. I am Bugs, and I build operations that run themselves."
 
 ---

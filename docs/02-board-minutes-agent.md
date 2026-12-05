@@ -27,8 +27,8 @@ Minutes go out the same day in a consistent format, every decision is recorded a
 4. Every action goes into the Action Register with owner and due date
 5. Every weekday at 9am, owners with actions due within 2 days or overdue get one grouped reminder
 
-## Estimated impact
-**20 hrs saved a month.** Assumes 8 leadership meetings a month at about 2.5 hours each for minutes and chasing.
+## Measured impact
+**14 sec per meeting, vs 30 min by hand.** Measured: median of 3 runs turning a sample leadership meeting transcript into formal minutes (13.7 sec). All 12 checks passed, including the right owner on every action and the open question left open. Manual time is my own experience writing minutes. See [`benchmarks/`](../benchmarks/) for the raw results.
 
 ## Build it yourself in 15 minutes
 1. **Get n8n.** Use n8n Cloud (free trial) or self host it. Use a recent n8n 1.x; these workflows were imported and checked against n8n 1.123.
@@ -51,7 +51,7 @@ Minutes go out the same day in a consistent format, every decision is recorded a
 * Why it matters (10 to 20 sec): "I support six C suite executives and prepare governance material for board meetings."
 * Live run (20 to 60 sec): Upload samples/sample-board-transcript.txt into the watched folder and wait one minute. Switch to n8n and narrate each node as it lights up: Drive folder, Transcript, Claude minutes, Draft for approval, Action register, Daily chaser.
 * Result (60 to 85 sec): Show the output (email, sheet or draft). Say: "Minutes go out the same day in a consistent format, every decision is recorded as a resolution, and owners get one friendly reminder email with everything due, so nothing rots."
-* Impact (85 to 100 sec): "Estimated 20 hrs saved a month. Assumes 8 leadership meetings a month at about 2."
+* Impact (85 to 100 sec): "Estimated 14 sec per meeting, vs 30 min by hand. Measured: median of 3 runs turning a sample leadership meeting transcript into formal minutes (13."
 * Close (100 to 110 sec): "The workflow is on my GitHub, ready to import. I am Bugs, and I build operations that run themselves."
 
 ---
