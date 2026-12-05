@@ -2,15 +2,18 @@
 
 Seven production style n8n workflows powered by Claude, built around the operations work I have done for over ten years: hiring, governance, quality, procurement, executive support, travel and finance. Each one removes hours of manual work every week, and each comes with a step by step build guide.
 
-| Workflow | What it does | Estimated impact | Case study |
+| Workflow | What it does | Measured result | Case study |
 |---|---|---|---|
-| [Hiring Copilot](docs/01-hiring-copilot.md) | Screens every CV against the job with quoted evidence, so managers only read the shortlist. | **14 hrs** saved per role | [PDF](case-studies/01-hiring-copilot.pdf) |
-| [Board Minutes Agent](docs/02-board-minutes-agent.md) | Turns a meeting transcript into formal minutes and an action register, then chases the owners. | **20 hrs** saved a month | [PDF](case-studies/02-board-minutes-agent.pdf) |
-| [Complaint RCA Agent](docs/03-complaint-rca-agent.md) | Groups a week of complaints into root causes, runs 5 whys and opens CAPA actions automatically. | **5 hrs** saved a week | [PDF](case-studies/03-complaint-rca-agent.pdf) |
-| [Vendor Quote Comparator](docs/04-vendor-quote-comparator.md) | Claude reads messy supplier PDFs, code does the maths, and you get a ranked comparison plus a negotiation email. | **2% to 5%** price improvement | [PDF](case-studies/04-vendor-quote-comparator.pdf) |
-| [Executive Daily Brief](docs/05-executive-daily-brief.md) | At 7am the executive gets one email: the day's priority, meeting prep, the 5 emails that matter and the news. | **3 hrs** saved a week | [PDF](case-studies/05-executive-daily-brief.pdf) |
-| [Delegation Trip Planner](docs/06-delegation-trip-planner.md) | One form turns a traveller list into a visa checklist, rooming list, day by day itinerary and personal notes. | **Days to minutes** for the first draft | [PDF](case-studies/06-delegation-trip-planner.pdf) |
-| [Expense Policy Auditor](docs/07-expense-policy-auditor.md) | Claude vision reads receipts, coded policy rules decide, and employees hear back with the exact reason. | **30 hrs** saved a month | [PDF](case-studies/07-expense-policy-auditor.pdf) |
+| [Hiring Copilot](docs/01-hiring-copilot.md) | Screens every CV against the job with quoted evidence, so managers only read the shortlist. | **8 sec** per CV, vs 5 to 10 min by hand | [PDF](case-studies/01-hiring-copilot.pdf) |
+| [Board Minutes Agent](docs/02-board-minutes-agent.md) | Turns a meeting transcript into formal minutes and an action register, then chases the owners. | **14 sec** per meeting, vs 30 min by hand | [PDF](case-studies/02-board-minutes-agent.pdf) |
+| [Complaint RCA Agent](docs/03-complaint-rca-agent.md) | Groups a week of complaints into root causes, runs 5 whys and opens CAPA actions automatically. | **18 sec** for a batch of complaints, vs 30 min by hand | [PDF](case-studies/03-complaint-rca-agent.pdf) |
+| [Vendor Quote Comparator](docs/04-vendor-quote-comparator.md) | Claude reads messy supplier PDFs, code does the maths, and you get a ranked comparison plus a negotiation email. | **5 sec** for 3 quotes, vs 10 min by hand | [PDF](case-studies/04-vendor-quote-comparator.pdf) |
+| [Executive Daily Brief](docs/05-executive-daily-brief.md) | At 7am the executive gets one email: the day's priority, meeting prep, the 5 emails that matter and the news. | **11 sec** per brief, vs 10 min by hand | [PDF](case-studies/05-executive-daily-brief.pdf) |
+| [Delegation Trip Planner](docs/06-delegation-trip-planner.md) | One form turns a traveller list into a visa checklist, rooming list, day by day itinerary and personal notes. | **40 sec** per trip plan, vs 40 to 60 min by hand | [PDF](case-studies/06-delegation-trip-planner.pdf) |
+| [Expense Policy Auditor](docs/07-expense-policy-auditor.md) | Claude vision reads receipts, coded policy rules decide, and employees hear back with the exact reason. | **2 sec** per receipt, vs 5 min by hand | [PDF](case-studies/07-expense-policy-auditor.pdf) |
+
+## Measured, not estimated
+Every Claude step was benchmarked on fixed sample data: 3 timed runs per workflow, each answer checked by code against known correct results (exact totals, the right owners, the right flags). Across two rounds that is **54 runs and 222 of 222 checks passed**. Method and raw results: [`benchmarks/`](benchmarks/).
 
 ## Start in 2 minutes
 1. Download a JSON from [`workflows/`](workflows/).
