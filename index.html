@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bhagyshree Dangle AI Ops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Figtree:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE confident consultant, a little playful: the old messy way literally breaks
+   IDEA an operations war room: a frosted window of sticky note chaos that shatters to reveal the system behind it
+   PICTURE full bleed shatterable glass over the hero, then a live workflow inspector that runs the real prompts
+   COLOUR deep wine ground, blush, saffron accent, white glass; blush paper in light theme
+   TYPE Unbounded display + Figtree text, Caveat only for the sticky notes
+   LAYOUT laptop: hero copy left, photo right, glass across both; inspector is list left, detail right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fff1ee,#2b0b17);--bg2:light-dark(#ffe3dd,#3a1121);--card:light-dark(#ffffff,#451629);--ink:light-dark(#3b0d1d,#fff3ef);--mute:light-dark(#7d4a58,#e7bfc8);--line:light-dark(#f1c9c1,#5d2338);--sun:#ffb000;--blush:light-dark(#d9435f,#ff8fa3);--ok:#1fae7a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Figtree,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(28px,4.2vw,46px)}
+a{color:inherit}
+.band{padding-block:clamp(48px,7vw,100px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);font-size:17px;max-width:64ch}
+button,.btn{font:inherit}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:99px;font-weight:700;text-decoration:none;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:#2b0b17}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(5vw,16px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.mark{font:800 18px Unbounded,sans-serif;text-decoration:none;display:flex;gap:10px;align-items:center}
+.mark i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--blush),var(--sun));display:grid;place-items:center;font-style:normal;color:#2b0b17;font-size:13px}
+.nl{display:flex;gap:2px;flex-wrap:wrap}
+.nl a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12px;border-radius:99px;white-space:nowrap}
+.nl a:hover{background:var(--bg2)}
+.nl a.cta{background:var(--sun);color:#2b0b17}
+@media(max-width:720px){.nl a:not(.cta){display:none}}
+</style>
+<nav><a class="mark" href="#top"><i>BD</i>Bugs</a><div class="nl"><a href="#library">Workflows</a><a href="#method">Method</a><a href="#career">Career</a><a href="https://github.com/bhagyshree-dangle/ai-ops-automations">GitHub</a><a class="cta" href="#contact">Hire me</a></div></nav>
+
+<style>
+.hero{position:relative;overflow:hidden;padding-bottom:clamp(40px,5vw,72px)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+.pill{display:inline-flex;gap:10px;align-items:center;font-weight:600;font-size:14px;padding:8px 14px;border-radius:99px;background:var(--bg2);color:var(--mute)}
+.pill b{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:pg 2s infinite}
+@keyframes pg{50%{opacity:.3}}
+.hero h1{font-size:clamp(36px,5.6vw,72px);margin:18px 0 16px}
+.hero h1 em{font-style:normal;color:var(--blush)}
+.pic{position:relative;max-width:380px;width:100%;justify-self:center}
+.pic img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:36px;display:block;border:6px solid var(--card)}
+.pic .tag{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 13px;font-weight:700;font-size:14px;white-space:nowrap}
+.pic .tag small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.t1{left:-12%;top:14%}.t2{right:-8%;bottom:16%}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(32px,4vw,56px)}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.fact b{display:block;font:800 clamp(26px,3vw,38px) Unbounded,sans-serif;color:var(--blush);line-height:1;white-space:nowrap}
+.fact span{font-size:14px;color:var(--mute);font-weight:600}
+#glass{position:absolute;inset:0;width:100%;height:100%;z-index:5;cursor:pointer;touch-action:manipulation}
+.again{position:absolute;right:max(5vw,16px);top:14px;z-index:4;font-size:13px;font-weight:700;color:var(--mute);background:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer;min-height:40px}
+@media(max-width:820px){.hgrid{grid-template-columns:minmax(0,1fr)}.pic{max-width:260px;grid-row:1}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.t1{left:-6%}.t2{right:-6%}}
+</style>
+<header class="band hero" id="top">
+  <canvas id="glass" aria-label="A frosted window covered in messy sticky notes. Click to shatter it."></canvas>
+  <div class="wrap">
+    <div class="hgrid">
+      <div>
+        <span class="pill"><b></b>Open to AI Ops, AI Workflow and AI Consultant roles · Dubai</span>
+        <h1>I find where operations leak <em>time and money</em>, then build the AI that stops it.</h1>
+        <p class="lede">I am Bhagyshree, Bugs to most people. Ten years inside BPO quality, payroll implementation and the C suite taught me where work really breaks. Now I rebuild those processes with Claude and n8n, and hand them over so teams run them without me.</p>
+        <div class="ctas"><a class="btn solid" href="#library">See 8 working workflows</a><button class="btn" id="pack">Download portfolio pack (PDF)</button></div><p class="note" id="packst" role="status" style="margin:8px 0 0"></p>
+      </div>
+      <div class="pic"><img src="photo.jpg" alt="Portrait of Bhagyshree Dangle"><div class="tag t1">6 C suite leaders<small>run on my workflows today</small></div><div class="tag t2">Claude + n8n<small>my daily build stack</small></div></div>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>10+ yrs</b><span>operations, QA and implementation</span></div>
+      <div class="fact"><b>85→95%</b><span>team quality accuracy I led at WNS</span></div>
+      <div class="fact"><b>8 audits</b><span>in a row, zero major findings</span></div>
+      <div class="fact"><b>25+</b><span>people in the ops team I built</span></div>
+    </div>
+  </div>
+  <button class="again" id="again" hidden>Rebuild the glass</button>
+</header>
+
+<style>
+.lib{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:22px;margin-top:36px;align-items:start}
+.list{display:grid;gap:8px;position:sticky;top:84px}
+.li{all:unset;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:13px 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);transition:transform .2s,border-color .2s;min-height:44px}
+.li:hover{transform:translateX(4px)}
+.li[aria-selected=true]{border-color:var(--blush);box-shadow:inset 4px 0 0 var(--blush)}
+.li .n{font:800 13px Unbounded,sans-serif;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--bg2);color:var(--blush)}
+.li b{display:block;font-size:15px;line-height:1.25}
+.li small{color:var(--mute);font-size:13px}
+.li.live .n{background:var(--ok);color:#fff}
+.det{background:var(--card);border:1px solid var(--line);border-radius:30px;padding:clamp(20px,3vw,36px);min-height:600px}
+.det .tg{font-weight:700;font-size:13px;color:var(--blush)}
+.det h3{font-size:clamp(26px,3.2vw,38px);margin:6px 0 10px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:20px 0;padding:16px;border-radius:20px;background:var(--bg2)}
+.flow span{padding:9px 13px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;animation:lit 6s infinite;animation-delay:calc(var(--i)*.6s)}
+.flow i{width:20px;height:2px;background:var(--line);position:relative;overflow:hidden;flex:none}
+.flow i::after{content:"";position:absolute;inset:0;background:var(--sun);transform:translateX(-100%);animation:run 6s infinite;animation-delay:calc(var(--i)*.6s)}
+@keyframes lit{0%,8%{border-color:var(--sun);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 35%,transparent)}16%,100%{border-color:var(--line);box-shadow:none}}
+@keyframes run{0%{transform:translateX(-100%)}10%,100%{transform:translateX(100%)}}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cols h4{margin:0 0 4px;font-size:15px}
+.cols p{margin:0;color:var(--mute);font-size:15px}
+.imp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin:22px 0;padding:18px 20px;border-radius:20px;border:2px dashed var(--line)}
+.imp b{font:800 clamp(28px,3.4vw,40px) Unbounded,sans-serif;color:var(--blush);white-space:nowrap;line-height:1}
+.imp span{font-weight:700}
+.imp small{display:block;color:var(--mute);font-size:13px;font-weight:500}
+.steps{margin:0;padding-left:20px}
+.steps li{margin:4px 0}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.demo{margin-top:26px;border-top:1px solid var(--line);padding-top:22px}
+.demo label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+.demo textarea{width:100%;font:15px/1.5 Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;resize:vertical}
+.out{margin-top:16px;border-radius:18px;background:var(--bg);border:1px solid var(--line);padding:18px;min-height:80px;overflow-wrap:anywhere}
+.out h5{margin:14px 0 4px;font-size:14px;color:var(--blush)}
+.out h5:first-child{margin-top:0}
+.out ul{margin:0;padding-left:18px}
+.out table{width:100%;border-collapse:collapse;font-size:14px}
+.out td,.out th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.out .num{text-align:right;white-space:nowrap}
+.note{font-size:13px;color:var(--mute)}
+.stream{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--mute);max-height:220px;overflow:auto}
+.bad{color:#d33}.good{color:var(--ok)}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+@media(max-width:900px){.lib{grid-template-columns:minmax(0,1fr)}.list{position:static;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="library" style="background:var(--bg2)">
+  <div class="wrap">
+    <h2>Eight workflows. Every one runs, every one saves real hours.</h2>
+    <p class="lede">Pick one. You get the problem, why I built it, the flow, the impact, and a live demo that runs the exact same Claude prompt the n8n workflow uses. Download the workflow and import it into n8n in two minutes.</p>
+    <div class="lib"><div class="list" id="list" role="tablist" aria-label="Workflows"></div><article class="det" id="det" role="tabpanel"></article></div>
+  </div>
+</section>
+
+<style>
+.meth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:36px}
+.mt{padding:24px;border-radius:24px;background:var(--ink);color:var(--bg)}
+.mt b{font:800 44px Unbounded,sans-serif;color:var(--sun);line-height:1}
+.mt h3{font-size:19px;margin:12px 0 6px}
+.mt p{margin:0;opacity:.85;font-size:15px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.rules div{border-top:3px solid var(--blush);padding-top:12px}
+.rules h3{font-size:18px;margin-bottom:6px}
+.rules p{margin:0;color:var(--mute)}
+@media(max-width:900px){.meth{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.meth{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="method">
+  <div class="wrap">
+    <h2>How I take a process from leaking to running itself</h2>
+    <div class="meth">
+      <div class="mt"><b>1</b><h3>Shadow</h3><p>Sit with the people doing the work and time it. The real process is never the one in the SOP.</p></div>
+      <div class="mt"><b>2</b><h3>Map</h3><p>Every handoff drawn, every owner named, a KPI baseline set before building anything.</p></div>
+      <div class="mt"><b>3</b><h3>Build</h3><p>n8n for the plumbing, Claude for judgement, code for maths and rules. Tested on messy real cases.</p></div>
+      <div class="mt"><b>4</b><h3>Hand over</h3><p>SOP, training and a dashboard, so the team owns it and I am not on speed dial.</p></div>
+    </div>
+    <div class="rules">
+      <div><h3>AI reads, code decides</h3><p>Totals, policy checks and scores run in code. Claude extracts and judges. Every decision can be explained to an auditor.</p></div>
+      <div><h3>Humans approve what leaves the building</h3><p>Invites, minutes and negotiation emails are drafts. AI does the work, a person signs it.</p></div>
+      <div><h3>Built to survive Monday</h3><p>Strict JSON prompts, parser fallbacks and logging to a sheet, so a bad answer never breaks the run.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tl{display:grid;gap:12px;margin-top:32px}
+.job{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:18px;padding:18px 22px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.job time{font-weight:700;color:var(--blush);font-size:14px}
+.job h3{font-size:18px;margin-top:2px}
+.job .co{font-size:14px;color:var(--mute);font-weight:600}
+.job p{margin:0;color:var(--mute)}
+.job p b{color:var(--ink)}
+@media(max-width:700px){.job{grid-template-columns:minmax(0,1fr);gap:6px}}
+</style>
+<section class="band" id="career" style="background:var(--bg2)">
+  <div class="wrap">
+    <h2>Fifteen years of fixing how work flows</h2>
+    <div class="tl" id="tl"></div>
+  </div>
+</section>
+
+<style>
+.cta{background:var(--blush);color:#fff;position:relative;overflow:hidden}
+.cta h2{font-size:clamp(34px,6vw,72px);max-width:15ch}
+.cta p{font-size:18px;max-width:60ch;opacity:.95}
+.cc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:12px;margin-top:28px}
+.cc a{display:block;padding:18px 20px;border-radius:18px;background:#fff;color:#3b0d1d;text-decoration:none;font-weight:700;overflow-wrap:anywhere;transition:transform .2s}
+.cc a:hover{transform:translateY(-4px)}
+.cc small{display:block;color:#8a5463;font-weight:600;font-size:13px}
+footer{padding:22px max(5vw,16px);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+</style>
+<section class="band cta" id="contact">
+  <div class="wrap">
+    <h2>Bring me the process everyone hates.</h2>
+    <p>Open to AI Operations, AI Workflow Specialist, AI Consultant and Operational Excellence roles in Dubai and the UAE, full time or fixed term.</p>
+    <div class="cc">
+      <a href="mailto:bhagyshreed12@gmail.com"><small>Email</small>bhagyshreed12@gmail.com</a>
+      <a href="tel:+971582879630"><small>Phone and WhatsApp</small>+971 58 287 9630</a>
+      <a href="https://linkedin.com/in/bhagyshree-dangle"><small>LinkedIn</small>linkedin.com/in/bhagyshree-dangle</a>
+      <a href="https://github.com/bhagyshree-dangle/ai-ops-automations"><small>All workflows on GitHub</small>bhagyshree-dangle/ai-ops-automations</a>
+      <a href="case-studies/ai-ops-automations-portfolio-pack.pdf" download="Bhagyshree Dangle AI Ops Portfolio.pdf" id="pack2"><small>Everything in one PDF</small>Portfolio pack, 15 pages</a>
+    </div>
+  </div>
+</section>
+<footer><span>© 2026 Bhagyshree Dangle · Al Furjan, Dubai</span><a href="https://claude.ai/artifact/DKi2JpR86wiNxCEuB6pWPt">Also see my GTM portfolio: Claude + n8n + HubSpot</a></footer>
+
+<script type="application/json" id="data">[{"id": "01-hiring-copilot", "title": "Hiring Copilot", "tag": "HR operations", "line": "Screens every CV against the job with quoted evidence, so managers only read the shortlist.", "problem": "A single open role can pull in 150 or more CVs. Someone reads each one for about six minutes, gets tired by CV forty, and good people slip through while weak ones get through on keywords.", "why": "I ran hiring end to end at Bright Minds (a 25+ person team) and I am now sourcing MBA graduates for a management trainee program. Screening was always the bottleneck, and it was never consistent.", "helps": "Every candidate is judged on the same must haves, with the exact CV line that proves each one. Names, age, gender and nationality are explicitly ignored. A human still decides, because the invite is only a draft.", "does": ["Candidate applies through a form and uploads a PDF CV", "The CV text is extracted and the job description for that role is pulled from Google Sheets", "Claude scores each must have as met, partial or missing, quoting evidence, and writes 3 interview questions that probe the gaps", "Every candidate is logged with score, strengths and gaps", "Score of 75 or more: the hiring manager gets a brief and an interview invite waits in Gmail Drafts"], "impact": ["14 hrs", "saved per role", "Assumes 150 CVs at 6 minutes each by hand, versus a manager reading about 20 shortlists at 3 minutes each. Claude cost is roughly a few US cents per CV."], "flow": ["Form + CV", "Read PDF", "Job spec", "Claude scores", "Sheet log", "Manager brief"], "stack": ["n8n Form", "Extract from File", "Claude", "Google Sheets", "Gmail"], "creds": ["Anthropic API key", "Google Sheets", "Gmail"], "sheets": {"Roles": "role, job_description, must_haves, hiring_manager_email", "Candidates": "created automatically on the first run"}, "edit": "Add your roles to the Roles tab. Paste your booking link in the Draft interview invite node.", "test": "Open the form URL from the Candidate applies node, apply for a role that exists in Roles and upload samples/sample-cv.pdf.", "demo": "hire", "loom": ["Hook (0 to 10 sec): \"A single open role can pull in 150 or more CVs. Let me show you how I fixed that.\"", "Why it matters (10 to 20 sec): \"I ran hiring end to end at Bright Minds (a 25+ person team) and I am now sourcing MBA graduates for a management trainee program.\"", "Live run (20 to 60 sec): Open the form URL from the Candidate applies node, apply for a role that exists in Roles and upload samples/sample-cv.pdf. Switch to n8n and narrate each node as it lights up: Form + CV, Read PDF, Job spec, Claude scores, Sheet log, Manager brief.", "Result (60 to 85 sec): Show the output (email, sheet or draft). Say: \"Every candidate is judged on the same must haves, with the exact CV line that proves each one.\"", "Impact (85 to 100 sec): \"Estimated 14 hrs saved per role. Assumes 150 CVs at 6 minutes each by hand, versus a manager reading about 20 shortlists at 3 minutes each.\"", "Close (100 to 110 sec): \"The workflow is on my GitHub, ready to import. I am Bugs, and I build operations that run themselves.\""]}, {"id": "02-board-minutes-agent", "title": "Board Minutes Agent", "tag": "Governance", "line": "Turns a meeting transcript into formal minutes and an action register, then chases the owners.", "problem": "After every leadership meeting someone spends two to three hours turning notes into minutes, and then actions quietly die because nobody chases them.", "why": "I support six C suite executives and prepare governance material for board meetings. Minutes and follow ups take real hours every month.", "helps": "Minutes go out the same day in a consistent format, every decision is recorded as a resolution, and owners get one friendly reminder email with everything due, so nothing rots.", "does": ["A transcript (.txt or .vtt from Teams, Zoom or Meet) is dropped into a Google Drive folder", "Claude writes minutes: attendees, agenda, discussion, decisions, formal resolutions, open questions", "The minutes are saved as a Gmail draft for the company secretary to approve", "Every action goes into the Action Register with owner and due date", "Every weekday at 9am, owners with actions due within 2 days or overdue get one grouped reminder"], "impact": ["20 hrs", "saved a month", "Assumes 8 leadership meetings a month at about 2.5 hours each for minutes and chasing."], "flow": ["Drive folder", "Transcript", "Claude minutes", "Draft for approval", "Action register", "Daily chaser"], "stack": ["Google Drive", "Claude", "Google Sheets", "Gmail", "Schedule"], "creds": ["Anthropic API key", "Google Drive", "Google Sheets", "Gmail"], "sheets": {"Action Register": "action_id, meeting, task, owner, owner_email, due_date, status, last_chased"}, "edit": "Paste your Drive folder URL into the trigger and the company secretary email into the draft node.", "test": "Upload samples/sample-board-transcript.txt into the watched folder and wait one minute.", "demo": "minutes", "loom": ["Hook (0 to 10 sec): \"After every leadership meeting someone spends two to three hours turning notes into minutes, and then actions quietly die because nobody chases them. Let me show you how I fixed that.\"", "Why it matters (10 to 20 sec): \"I support six C suite executives and prepare governance material for board meetings.\"", "Live run (20 to 60 sec): Upload samples/sample-board-transcript.txt into the watched folder and wait one minute. Switch to n8n and narrate each node as it lights up: Drive folder, Transcript, Claude minutes, Draft for approval, Action register, Daily chaser.", "Result (60 to 85 sec): Show the output (email, sheet or draft). Say: \"Minutes go out the same day in a consistent format, every decision is recorded as a resolution, and owners get one friendly reminder email with everything due, so nothing rots.\"", "Impact (85 to 100 sec): \"Estimated 20 hrs saved a month. Assumes 8 leadership meetings a month at about 2.\"", "Close (100 to 110 sec): \"The workflow is on my GitHub, ready to import. I am Bugs, and I build operations that run themselves.\""]}, {"id": "03-complaint-rca-agent", "title": "Complaint RCA Agent", "tag": "Quality and CX", "line": "Groups a week of complaints into root causes, runs 5 whys and opens CAPA actions automatically.", "problem": "Teams fix the same complaint again and again because nobody has time to read hundreds of them and find the cause behind the symptom.", "why": "Root cause analysis and CAPA were my daily work for years at WNS, where I lifted audit accuracy by up to 20%. Doing RCA by hand on every complaint is impossible at volume.", "helps": "Leadership gets one page every Monday: the top themes, their share of complaints, the true root cause and what to fix now versus what stops it coming back. Every complaint is tagged, so trends become measurable.", "does": ["Every Monday the workflow reads untagged complaints from Google Sheets", "Claude groups them into themes and runs a 5 whys on each", "Each root cause is classed as people, process, system, policy or vendor", "A CAPA Tracker row is created with corrective action, preventive action, owner role and success measure", "Each complaint is tagged with its theme and leadership gets the summary by email"], "impact": ["5 hrs", "saved a week", "Assumes a quality lead spends about 6 hours a week reading and grouping 200 complaints by hand."], "flow": ["Complaints sheet", "Bundle week", "Claude 5 whys", "CAPA tracker", "Tag complaints", "Leadership email"], "stack": ["Schedule", "Google Sheets", "Claude", "Gmail"], "creds": ["Anthropic API key", "Google Sheets", "Gmail"], "sheets": {"Complaints": "id, date, channel, category, text, theme, root_cause, analysed_on", "CAPA Tracker": "created automatically"}, "edit": "Set the leadership email in the Email leadership summary node.", "test": "Import samples/complaints.csv into the Complaints tab, then press Test workflow.", "demo": "rca", "loom": ["Hook (0 to 10 sec): \"Teams fix the same complaint again and again because nobody has time to read hundreds of them and find the cause behind the symptom. Let me show you how I fixed that.\"", "Why it matters (10 to 20 sec): \"Root cause analysis and CAPA were my daily work for years at WNS, where I lifted audit accuracy by up to 20%.\"", "Live run (20 to 60 sec): Import samples/complaints.csv into the Complaints tab, then press Test workflow. Switch to n8n and narrate each node as it lights up: Complaints sheet, Bundle week, Claude 5 whys, CAPA tracker, Tag complaints, Leadership email.", "Result (60 to 85 sec): Show the output (email, sheet or draft). Say: \"Leadership gets one page every Monday: the top themes, their share of complaints, the true root cause and what to fix now versus what stops it coming back.\"", "Impact (85 to 100 sec): \"Estimated 5 hrs saved a week. Assumes a quality lead spends about 6 hours a week reading and grouping 200 complaints by hand.\"", "Close (100 to 110 sec): \"The workflow is on my GitHub, ready to import. I am Bugs, and I build operations that run themselves.\""]}, {"id": "04-vendor-quote-comparator", "title": "Vendor Quote Comparator", "tag": "Procurement", "line": "Claude reads messy supplier PDFs, code does the maths, and you get a ranked comparison plus a negotiation email.", "problem": "Comparing four quotes means retyping line items from PDFs into Excel, missing hidden charges and payment terms, and rarely negotiating because there is no time.", "why": "I manage vendors, billing and event budgets. Every quote comparison was a copy paste exercise with real room for expensive mistakes.", "helps": "Totals are calculated by code, never guessed by AI. Each vendor is scored on price (60), delivery (20) and compliance (20). The negotiation email uses the competing offer without naming it, which is where the money is saved.", "does": ["Upload 2 to 5 quotation PDFs with your requirements", "Claude extracts every line item, delivery time, payment terms, extra charges and missing requirements", "Code calculates totals, spread and a weighted score", "Claude drafts a negotiation email to the preferred vendor", "The ranked comparison is emailed to you and logged in Google Sheets"], "impact": ["2% to 5%", "price improvement", "Illustrative: asking the preferred vendor to match a competing offer. On AED 500,000 of yearly spend, every 2% is AED 10,000. Plus about 2 hours saved per comparison."], "flow": ["Upload PDFs", "Read quotes", "Claude extracts", "Code calculates", "Claude negotiates", "Ranked email"], "stack": ["n8n Form", "Extract from File", "Claude", "Code", "Gmail", "Google Sheets"], "creds": ["Anthropic API key", "Google Sheets", "Gmail"], "sheets": {"Quote Comparisons": "created automatically"}, "edit": "Change the weights (60, 20, 20) inside the Calculate and rank node if price matters more or less.", "test": "Open the form and upload the three PDFs in samples/quotes/.", "demo": "quote", "loom": ["Hook (0 to 10 sec): \"Comparing four quotes means retyping line items from PDFs into Excel, missing hidden charges and payment terms, and rarely negotiating because there is no time. Let me show you how I fixed that.\"", "Why it matters (10 to 20 sec): \"I manage vendors, billing and event budgets.\"", "Live run (20 to 60 sec): Open the form and upload the three PDFs in samples/quotes/. Switch to n8n and narrate each node as it lights up: Upload PDFs, Read quotes, Claude extracts, Code calculates, Claude negotiates, Ranked email.", "Result (60 to 85 sec): Show the output (email, sheet or draft). Say: \"Totals are calculated by code, never guessed by AI.\"", "Impact (85 to 100 sec): \"Estimated 2% to 5% price improvement. Illustrative: asking the preferred vendor to match a competing offer.\"", "Close (100 to 110 sec): \"The workflow is on my GitHub, ready to import. I am Bugs, and I build operations that run themselves.\""]}, {"id": "05-executive-daily-brief", "title": "Executive Daily Brief", "tag": "Executive office", "line": "At 7am the executive gets one email: the day's priority, meeting prep, the 5 emails that matter and the news.", "problem": "Executives start the day by scrolling a flooded inbox and walk into meetings unprepared, while their assistant spends the first hour building a brief by hand.", "why": "This is my actual job. I support six C suite executives, and the morning scramble is the most expensive hour of their day.", "helps": "One calm email replaces the scroll. Every meeting has a prep note, only emails that truly need a reply are surfaced (with a suggested line), and deep work time is protected.", "does": ["Every weekday at 7am it reads today's Google Calendar", "It reads unread email from the last 24 hours, skipping promotions and social", "It pulls news for a watchlist of companies and topics", "Claude writes the brief against the executive's quarterly priorities", "The brief lands in the executive's inbox"], "impact": ["3 hrs", "saved a week", "Assumes about 35 minutes a day across the executive and assistant on inbox triage and meeting prep."], "flow": ["7am", "Calendar", "Inbox", "News", "Claude brief", "Executive inbox"], "stack": ["Schedule", "Google Calendar", "Gmail", "Google News RSS", "Claude"], "creds": ["Anthropic API key", "Google Calendar", "Gmail"], "sheets": {}, "edit": "Edit Brief settings: send_to, priorities, watchlist and timezone.", "test": "Press Test workflow. Make sure the connected calendar has events today.", "demo": "brief", "loom": ["Hook (0 to 10 sec): \"Executives start the day by scrolling a flooded inbox and walk into meetings unprepared, while their assistant spends the first hour building a brief by hand. Let me show you how I fixed that.\"", "Why it matters (10 to 20 sec): \"This is my actual job.\"", "Live run (20 to 60 sec): Press Test workflow. Make sure the connected calendar has events today. Switch to n8n and narrate each node as it lights up: 7am, Calendar, Inbox, News, Claude brief, Executive inbox.", "Result (60 to 85 sec): Show the output (email, sheet or draft). Say: \"One calm email replaces the scroll.\"", "Impact (85 to 100 sec): \"Estimated 3 hrs saved a week. Assumes about 35 minutes a day across the executive and assistant on inbox triage and meeting prep.\"", "Close (100 to 110 sec): \"The workflow is on my GitHub, ready to import. I am Bugs, and I build operations that run themselves.\""]}, {"id": "06-delegation-trip-planner", "title": "Delegation Trip Planner", "tag": "Travel and events", "line": "One form turns a traveller list into a visa checklist, rooming list, day by day itinerary and personal notes.", "problem": "Planning a group trip means days of spreadsheets: visa rules per nationality, who shares a room, timings with buffers, and chasing passport copies.", "why": "I delivered a 16 person international delegation to Johannesburg on a fixed deadline with zero missed logistics. This is that playbook, automated.", "helps": "The organiser gets a full first draft in minutes and spends their time checking, not building. Visa guidance is always marked to verify on the official source, because a wrong visa answer is expensive.", "does": ["The organiser fills in destination, dates, fixed events and one line per traveller", "Claude builds the visa checklist by nationality, the rooming list, the itinerary with buffers, risks and a packing list", "The master plan is emailed to the organiser", "Every traveller gets a row in the Visa Tracker", "A personal note per traveller is saved as a Gmail draft"], "impact": ["Days to minutes", "for the first draft", "From my own experience planning a 16 person delegation. The plan still needs a human check, especially for visas."], "flow": ["Trip form", "Travellers", "Claude plans", "Master plan", "Visa tracker", "Personal drafts"], "stack": ["n8n Form", "Claude", "Google Sheets", "Gmail"], "creds": ["Anthropic API key", "Google Sheets", "Gmail"], "sheets": {"Visa Tracker": "created automatically"}, "edit": "Nothing required. Optional: adjust the rooming rules in the Claude prompt.", "test": "Open the form and paste the travellers from samples/travellers.txt.", "demo": "trip", "loom": ["Hook (0 to 10 sec): \"Planning a group trip means days of spreadsheets: visa rules per nationality, who shares a room, timings with buffers, and chasing passport copies. Let me show you how I fixed that.\"", "Why it matters (10 to 20 sec): \"I delivered a 16 person international delegation to Johannesburg on a fixed deadline with zero missed logistics.\"", "Live run (20 to 60 sec): Open the form and paste the travellers from samples/travellers.txt. Switch to n8n and narrate each node as it lights up: Trip form, Travellers, Claude plans, Master plan, Visa tracker, Personal drafts.", "Result (60 to 85 sec): Show the output (email, sheet or draft). Say: \"The organiser gets a full first draft in minutes and spends their time checking, not building.\"", "Impact (85 to 100 sec): \"Estimated Days to minutes for the first draft. From my own experience planning a 16 person delegation.\"", "Close (100 to 110 sec): \"The workflow is on my GitHub, ready to import. I am Bugs, and I build operations that run themselves.\""]}, {"id": "07-expense-policy-auditor", "title": "Expense Policy Auditor", "tag": "Finance operations", "line": "Claude vision reads receipts, coded policy rules decide, and employees hear back with the exact reason.", "problem": "Finance checks receipts one by one against a policy nobody remembers, so overspend, alcohol and old receipts slip through, and honest claims wait for days.", "why": "My payroll years at ADP taught me that reconciliation errors cost real money. I cut payroll discrepancies by 20% with tighter audits. This applies the same discipline to expenses.", "helps": "Every receipt is checked in seconds against the same rules. The policy lives in code, so every decision can be explained. Employees get a clear reason instead of a silent rejection.", "does": ["Employees forward receipts (photo or PDF) to an expenses mailbox", "Claude vision extracts merchant, date, currency, total, guests and line items", "Code converts to AED and applies the policy: meal cap per person, hotel cap per night, alcohol, receipt age, signs of editing", "Every claim is logged in Google Sheets", "Anything outside policy goes back to the employee with the exact reason"], "impact": ["30 hrs", "saved a month", "Assumes 500 receipts a month at about 4 minutes each to check by hand."], "flow": ["Receipt email", "Split files", "Claude vision", "Policy rules", "Claims log", "Employee reply"], "stack": ["Gmail trigger", "Anthropic API", "Code", "Google Sheets", "Gmail"], "creds": ["Anthropic API key (used by the HTTP Request node)", "Google Sheets", "Gmail"], "sheets": {"Expense Claims": "created automatically"}, "edit": "Edit the policy block at the top of the Apply policy rules node. Change to:expenses@yourcompany.com in the trigger.", "test": "Email samples/sample-receipt.pdf to the expenses address.", "demo": "expense", "loom": ["Hook (0 to 10 sec): \"Finance checks receipts one by one against a policy nobody remembers, so overspend, alcohol and old receipts slip through, and honest claims wait for days. Let me show you how I fixed that.\"", "Why it matters (10 to 20 sec): \"My payroll years at ADP taught me that reconciliation errors cost real money.\"", "Live run (20 to 60 sec): Email samples/sample-receipt.pdf to the expenses address. Switch to n8n and narrate each node as it lights up: Receipt email, Split files, Claude vision, Policy rules, Claims log, Employee reply.", "Result (60 to 85 sec): Show the output (email, sheet or draft). Say: \"Every receipt is checked in seconds against the same rules.\"", "Impact (85 to 100 sec): \"Estimated 30 hrs saved a month. Assumes 500 receipts a month at about 4 minutes each to check by hand.\"", "Close (100 to 110 sec): \"The workflow is on my GitHub, ready to import. I am Bugs, and I build operations that run themselves.\""]}]</script>
+<script type="application/json" id="prompts">{"hire": "You are a fair, evidence based recruiter screening a CV for this role.\n\nRole: {{ $json.role }}\nJob description:\n{{ $json.job_description }}\nMust have requirements: {{ $json.must_haves }}\n\nCandidate CV text:\n{{ $json.cv_text.slice(0, 12000) }}\n\nFairness rules: ignore name, age, gender, nationality, religion, marital status and photo. Judge only skills and evidence.\nScore each must have as met, partial or missing, and quote the CV line that proves it.\n\nReturn ONLY valid JSON with keys:\ncandidate_name, current_title, years_experience (number),\nrequirements (array of {requirement, verdict, evidence}),\nstrengths (array of 3 short strings), gaps (array of short strings),\nfit_score (integer 0 to 100), recommendation (shortlist, maybe or reject),\nsummary (two sentences for the hiring manager),\ninterview_questions (array of 3 questions that probe the gaps).", "minutes": "You are an experienced company secretary. Turn this meeting transcript into formal minutes.\n\nMeeting file: {{ $json.file_name }}\nToday is {{ $now.toFormat('d LLLL yyyy') }}.\n\nTranscript:\n{{ $json.transcript.slice(0, 60000) }}\n\nRules: be neutral and factual, no opinions. Record decisions exactly. Never invent an owner or a date; use \"To be confirmed\" instead.\n\nReturn ONLY valid JSON with keys:\nmeeting_title, meeting_date (YYYY-MM-DD or null), attendees (array),\nagenda (array of {item, discussion (2 to 3 sentences), decision}),\nresolutions (array of short formal sentences starting with \"RESOLVED that\"),\naction_items (array of {task, owner, owner_email (only if said in the meeting, else empty), due_date (YYYY-MM-DD or null)}),\nopen_questions (array of strings).", "rca": "You are a quality and continuous improvement lead trained in root cause analysis and CAPA.\n\nBelow are {{ $json.count }} customer complaints from the last 7 days, one per line as [id] channel | category | text.\n\n{{ $json.complaints }}\n\nGroup them into themes. For each theme run a short 5 whys and find the ROOT cause, not the symptom.\nClassify the root cause as people, process, system, policy or vendor.\n\nReturn ONLY valid JSON with keys:\nthemes (array of {theme, complaint_ids (array), root_cause, cause_type, five_whys (array of 5 short strings), severity (high, medium or low), corrective_action, preventive_action, owner_role, success_measure}),\ntop_insight (one sentence an executive should read first),\nquick_win (one action that can be done this week).", "quote": "You are a procurement analyst. Read these supplier quotations for the same request and extract the facts. Do NOT do any maths; just extract numbers exactly as written.\n\nRequest: {{ $json.rfq_title }}\nRequirements: {{ $json.requirements }}\n\n{{ $json.quotes }}\n\nReturn ONLY valid JSON with key vendors: an array of\n{vendor, file_name, currency, line_items (array of {item, quantity (number), unit_price (number)}),\n delivery_days (number or null), payment_terms, warranty, validity_days (number or null),\n extra_charges (number, shipping or setup fees, 0 if none),\n missing_requirements (array of requirements this quote does not meet),\n risks (array of short strings)}.", "brief": "You are the chief of staff preparing a 7am brief for an executive. Be crisp. No fluff.\n\nToday: {{ $now.toFormat('cccc d LLLL yyyy') }}\nExecutive priorities this quarter: {{ $json.priorities }}\n\nTODAY'S MEETINGS:\n{{ $json.meetings }}\n\nUNREAD EMAILS FROM THE LAST 24 HOURS:\n{{ $json.emails }}\n\nNEWS ON WATCHLIST ({{ $json.watchlist }}):\n{{ $json.news }}\n\nReturn ONLY valid JSON with keys:\nheadline (one sentence: the single most important thing today),\nmeetings (array of {time, title, prep (one or two sentences: what to know or decide), watch_out}),\nmust_reply (array of {from, subject, why, suggested_reply (one line)}, at most 5),\ncan_ignore_count (number),\nnews (array of {headline, so_what}, at most 3),\nfocus_block (a suggestion for when to do deep work today, based on gaps in the calendar).", "trip": "You are a corporate travel and events manager planning a delegation trip.\n\nTrip: {{ $json.trip }}\nDestination: {{ $json.destination }}\nDates: {{ $json.start }} to {{ $json.end }}\nPurpose and fixed events: {{ $json.purpose }}\n\nTravellers (name | nationality | role | email):\n{{ $json.travellers }}\n\nRules:\n- Visa guidance must be a CHECKLIST TO VERIFY, never a final answer. Name the official source to check for each nationality.\n- Rooming: the most senior roles get single rooms; others may share only if the organiser allows it ({{ $json.sharing }}).\n- Build a realistic day by day itinerary with buffer time for arrival, security and traffic.\n\nReturn ONLY valid JSON with keys:\nvisa (array of {nationality, likely_requirement, documents (array), lead_time_days (number), official_source}),\nrooming (array of {room, occupants (array of names), type}),\nitinerary (array of {date, items (array of {time, activity, location, who})}),\npacking_and_docs (array of strings),\nrisks (array of {risk, mitigation}),\ntraveller_notes (array of {name, personal_summary (2 sentences: what is special for this person)}).", "expense": "Read this receipt and extract the facts exactly as printed. Return ONLY valid JSON with keys: merchant, date (YYYY-MM-DD), country, currency (ISO code), total (number), tax (number or 0), category (meal, hotel, taxi, flight, fuel, office, entertainment or other), guests (number of people if shown or 1), nights (number, hotels only, else 0), line_items (array of {description, amount}), contains_alcohol (true or false), handwritten_or_edited (true if anything looks altered), confidence (high, medium or low)."}</script>
+<script>
+{
+const R = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D = JSON.parse(document.getElementById('data').textContent);
+const P = JSON.parse(document.getElementById('prompts').textContent);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const today = new Date();
+const todayStr = today.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+/* ---------- career ---------- */
+const jobs = [
+ ['Jul 2025 to now','Operations and AI Automation Lead','Group SNS, Dubai','Built 3 to 4 live n8n and AI workflows for <b>6 C suite executives</b>, plus KPI dashboards, SOPs and an audit ready Notion system. Delivered a <b>16 person delegation</b> to Johannesburg with zero missed logistics.'],
+ ['Jul 2024 to Jul 2025','Executive Assistant to the CEO, Operations','Bright Minds, Dubai','Built the ops team from zero to <b>25+ people</b> across Dubai and offshore, and turned an undocumented customer process into an SOP still used today.'],
+ ['Jul 2023 to Jul 2024','Senior Implementation Consultant','ADP India','Held <b>96% CSAT</b> with SLA met every month at 99% accuracy, onboarded 2+ payroll clients a day and cut payroll discrepancies by <b>20%</b>.'],
+ ['Mar 2019 to Jul 2023','Senior Quality Assurance Analyst','WNS Global Services, Suncorp account','Lifted team accuracy <b>85% to 95%</b>, owned the QA framework, ran RCA and CAPA cycles, and automated claims correspondence to save <b>10+ minutes per claim</b>.'],
+ ['2011 to 2019','Operations, events and technical support','WNS, Royal Touch Events, Mphasis','Motor claims through 3 flood season surges, large scale events on fixed budgets, and <b>95% first contact resolution</b> in tech support.']];
+document.getElementById('tl').innerHTML = jobs.map(j => `<div class="job"><div><time>${j[0]}</time><h3>${j[1]}</h3><div class="co">${j[2]}</div></div><p>${j[3]}</p></div>`).join('');
+
+/* ---------- demo inputs (all fictional sample data) ---------- */
+const S = {
+ hire: { fields: [['cv_text','Candidate CV',8,`Lina Haddad, Dubai. Operations Analyst, Gulf Freight Partners (2022 to now): built Power BI dashboards tracking 14 KPIs for 3 warehouses used weekly by the COO; automated shipment exception emails with Power Automate, saving 6 hours a week; ran root cause analysis on late deliveries, on time rate rose from 88% to 94%. Operations Coordinator, Emirates Retail Group (2019 to 2022): onboarded 40 suppliers, kept the SLA tracker, wrote 12 SOPs. Skills: Excel, Power BI, basic SQL, Power Automate, Lean Six Sigma Yellow Belt. BBA, University of Sharjah.`]],
+   fixed: { role:'Operations Analyst', job_description:'Own weekly KPI reporting for warehouses, find root causes of delays and automate manual reporting.', must_haves:'3+ years in operations; Power BI or similar BI tool; process automation experience; root cause analysis' } },
+ minutes: { fields: [['transcript','Meeting transcript',9,`Present: Mohan (Group CEO), Aisha (CFO), Daniel (COO), Priya (CHRO), Bugs (Executive Office).
+Mohan: Kinshasa distribution contract, Daniel?
+Daniel: Vendor wants 60 day terms, we offered 30. I think 45 lands.
+Aisha: Finance can live with 45 if the 3 percent volume rebate stays.
+Mohan: Agreed. Daniel, close at 45 days with the rebate, signed before the 15th of December.
+Priya: Two CFO finalists, final interviews next week. I need panel slots from Aisha and Mohan by Friday.
+Mohan: Bugs, find two slots and send invites by Friday.
+Aisha: Travel is 22 percent over plan. I propose non client travel needs CEO approval from January.
+Mohan: Approved. Aisha, circulate the rule to all heads by end of next week.
+Mohan: Do we move the March board meeting to Johannesburg? Decide next time.`]], fixed: { file_name: 'leadership-meeting-2-dec.txt' } },
+ rca: { fields: [['complaints','Last week of complaints (id | channel | category | text)',9,`[1] email | Billing | Refund still not received after 3 weeks
+[2] phone | Service | Agent promised a callback that never came
+[3] chat | Billing | Charged twice for the same order
+[4] app review | Delivery | Arrived 5 days late with no update
+[5] email | App | App crashes at payment screen
+[6] phone | Billing | Refund approved but not in my account after 15 days
+[7] chat | Delivery | Driver could not find address and did not call
+[8] phone | Service | Waited 40 minutes on hold
+[9] email | Billing | Third time asking about my refund
+[10] chat | Service | Callback promised twice, still nothing
+[11] app review | App | Payment failed but money deducted
+[12] email | Billing | Nobody tells me when the refund will come`]] },
+ quote: { fields: [['quotes','Supplier quotations (pasted text from the PDFs)',8,`=== QUOTE 1: alpha.pdf === Alpha Tech Supplies. 40 business laptops at AED 3,200 each. Delivery and setup AED 500. Delivery 10 days. Payment 30 days from invoice. Warranty 3 years onsite.
+=== QUOTE 2: beta.pdf === Beta Computers. 40 laptops at AED 3,050 each. Free delivery in 21 days. 100% advance payment. Warranty 1 year carry in.
+=== QUOTE 3: gamma.pdf === Gamma IT Solutions. 40 laptops at AED 3,400 each. Delivery 7 days, free. Payment 45 days from delivery. Warranty 3 years onsite.`]],
+   fixed: { rfq_title:'Office laptops Q1', requirements:'40 laptops, 16GB RAM, 3 year warranty, delivery within 14 days' } },
+ brief: { fields: [['meetings','Today in the calendar',4,`09:00 to 09:30 | Weekly leadership sync | with: cfo@, coo@, chro@
+11:00 to 12:00 | Kinshasa distributor call | with: legal@, partner@kindistrib.cd | Final terms discussion
+15:00 to 15:45 | CFO candidate final interview | with: chro@`],['emails','Unread emails',5,`From: Daniel (COO) | Subject: Kinshasa redlines attached, need your OK on clause 7 before 11am
+From: Bank relationship manager | Subject: Q1 facility renewal documents due Thursday
+From: Newsletter | Subject: 10 leadership lessons from F1
+From: Priya (CHRO) | Subject: CFO candidate pack for today
+From: Travel desk | Subject: Johannesburg visa slots close Friday`]],
+   fixed: { priorities:'Close the Africa distribution deal, hire a CFO, keep Q1 costs flat', watchlist:'FMCG Africa, Dubai real estate', news:'- DRC announces new import duty review for consumer goods (Reuters)\n- Dubai office rents rise 18% year on year (Gulf News)' } },
+ trip: { fields: [['travellers','Travellers (name | nationality | role | email)',6,`Mohan Rao | Indian | Group CEO | mohan@example.com
+Aisha Al Mansoori | Emirati | CFO | aisha@example.com
+Daniel Okafor | Nigerian | COO | daniel@example.com
+Priya Shah | Indian | CHRO | priya@example.com
+Sara Khan | Pakistani | Analyst | sara@example.com
+Lina Haddad | Lebanese | Analyst | lina@example.com`]],
+   fixed: { trip:'Johannesburg leadership visit', destination:'Johannesburg, South Africa', start:'2027-02-15', end:'2027-02-18', purpose:'Board meeting day 2 at 10am, distributor site visit day 3, team dinner day 3 evening', sharing:'Yes, same gender juniors only' } },
+ expense: { fields: [['receipt','Receipt text (in the workflow, Claude reads the photo or PDF directly)',7,`ZUMA DUBAI, DIFC Gate Village 06. Date: ${new Date(Date.now()-6*864e5).toISOString().slice(0,10)}. Table 14. Guests: 2.
+2 x Spicy beef tenderloin AED 290.00
+1 x Rock shrimp tempura AED 98.00
+2 x Glass of Chablis AED 180.00
+2 x Sparkling water AED 50.00
+Subtotal AED 618.00. VAT 5% AED 30.90. TOTAL AED 648.90`]] },
+};
+const PROMPT_KEY = { hire:'hire', minutes:'minutes', rca:'rca', quote:'quote', brief:'brief', trip:'trip', expense:'expense' };
+
+function fill(tmpl, vals) {
+  return tmpl.replace(/\{\{\s*([\s\S]*?)\s*\}\}/g, (m, expr) => {
+    if (expr.includes('$now')) return todayStr;
+    const k = expr.match(/\$json(?:\.([a-zA-Z_]+)|\['([^']+)'\])/);
+    return k ? String(vals[k[1] || k[2]] ?? '') : '';
+  });
+}
+
+/* code that mirrors the n8n Code nodes: AI reads, code decides */
+function rankQuotes(ai) {
+  const v = (ai.vendors || []).map(x => ({ ...x, total: (x.line_items || []).reduce((s, l) => s + (+l.quantity || 0) * (+l.unit_price || 0), 0) + (+x.extra_charges || 0) })).filter(x => x.total > 0);
+  if (!v.length) return '';
+  const minT = Math.min(...v.map(x => x.total)), ds = v.map(x => x.delivery_days).filter(d => d != null), minD = ds.length ? Math.min(...ds) : null;
+  v.forEach(x => { x.score = Math.round((minT / x.total) * 60 + (x.delivery_days != null && minD ? (minD / x.delivery_days) * 20 : 10) + Math.max(0, 20 - (x.missing_requirements || []).length * 5)); });
+  v.sort((a, b) => b.score - a.score);
+  return `<h5>Calculated by code, not AI (price 60, delivery 20, compliance 20)</h5><table><tr><th>Vendor</th><th class="num">Total</th><th>Delivery</th><th>Gaps</th><th class="num">Score</th></tr>${v.map((x, i) => `<tr${i ? '' : ' style="font-weight:700"'}><td>${esc(x.vendor)}</td><td class="num">${esc(x.currency)} ${x.total.toLocaleString()}</td><td>${esc(x.delivery_days ?? 'n/a')} days</td><td>${esc((x.missing_requirements || []).join(', ') || 'None')}</td><td class="num">${x.score}</td></tr>`).join('')}</table>`;
+}
+function policy(r) {
+  const fx = { AED:1, USD:3.6725, EUR:4, GBP:4.65, INR:.043 }, aed = (+r.total || 0) * (fx[r.currency] ?? 1), g = Math.max(1, +r.guests || 1), f = [];
+  if (r.category === 'meal' && aed / g > 150) f.push(`Meal is AED ${Math.round(aed / g)} per person, cap is 150`);
+  if (r.contains_alcohol) f.push('Alcohol is not reimbursable');
+  if (r.date && (Date.now() - new Date(r.date)) / 864e5 > 30) f.push('Receipt older than 30 days');
+  if (r.handwritten_or_edited) f.push('Receipt looks edited');
+  return `<h5>Policy decision by code</h5><p class="${f.length ? 'bad' : 'good'}"><b>${f.length ? 'Needs review' : 'Within policy'}</b> · about AED ${Math.round(aed)}${f.length ? '<br>' + f.map(esc).join('<br>') : ''}</p>`;
+}
+
+/* ---------- render any JSON nicely ---------- */
+const human = k => k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+function render(o) {
+  if (Array.isArray(o)) {
+    if (o.every(x => typeof x !== 'object')) return '<ul>' + o.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
+    return '<ul>' + o.map(x => '<li>' + Object.entries(x).map(([k, v]) => `<b>${esc(human(k))}:</b> ${typeof v === 'object' ? (Array.isArray(v) && v.every(y => typeof y !== 'object') ? esc(v.join(', ')) : render(v)) : esc(v)}`).join('<br>') + '</li>').join('') + '</ul>';
+  }
+  if (o && typeof o === 'object') return Object.entries(o).map(([k, v]) => `<h5>${esc(human(k))}</h5>` + (typeof v === 'object' ? render(v) : `<div>${esc(v)}</div>`)).join('');
+  return esc(o);
+}
+
+/* ---------- capabilities ---------- */
+let sample = null, downloads = null;
+(async () => { try { sample = await window.claude?.use?.('sample') ?? null; } catch (e) {} try { downloads = await window.claude?.use?.('downloads') ?? null; } catch (e) {} paint(cur); })();
+
+/* ---------- library ---------- */
+const live = { id:'live-copilot', title:'Executive Ops Copilot', tag:'Live at Group SNS', live:true,
+  line:'The workflow I run every week for six C suite executives: emails and meeting notes become owned, tracked tasks.',
+  problem:'Six executives, endless email, and tasks living in people\'s heads. Requests got lost between inboxes and nobody had one list of owners and deadlines.',
+  why:'This is my day job. I needed one source of truth without asking busy executives to change how they work.',
+  helps:'Every week there is one tracked list of owners and deadlines with Red, Amber and Green status, follow ups are drafted, and nothing depends on someone remembering.',
+  does:['Executive emails and meeting notes are read by AI','Each request becomes a task with an owner, deadline and priority','Follow ups are drafted for review','Everything rolls into a Red, Amber, Green dashboard with a weekly action summary'],
+  impact:['6 leaders','on one tracked list','Running in production at Group SNS. Internal data stays internal, so this card has no download.'],
+  flow:['Inbox + notes','AI triage','Owner + due date','Follow up draft','RAG dashboard'], stack:['n8n','Gemini','Google Workspace'] };
+const items = [live, ...D];
+let cur = 1;
+const list = document.getElementById('list'), det = document.getElementById('det');
+list.innerHTML = items.map((p, i) => `<button class="li${p.live ? ' live' : ''}" role="tab" id="tab${i}" aria-selected="false" data-i="${i}"><span class="n">${p.live ? 'LIVE' : String(i).padStart(2, '0')}</span><span><b>${esc(p.title)}</b><small>${esc(p.tag)}</small></span></button>`).join('');
+list.addEventListener('click', e => { const b = e.target.closest('.li'); if (b) { paint(+b.dataset.i); if (innerWidth < 900) det.scrollIntoView({ behavior: R ? 'auto' : 'smooth' }); } });
+list.addEventListener('keydown', e => { if (!['ArrowDown','ArrowUp'].includes(e.key)) return; e.preventDefault(); const n = (cur + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; paint(n); document.getElementById('tab' + n).focus(); });
+
+let ctrl = null;
+function paint(i) {
+  cur = i; const p = items[i];
+  list.querySelectorAll('.li').forEach(b => b.setAttribute('aria-selected', b.dataset.i == i));
+  const flow = p.flow.map((f, k) => `${k ? `<i style="--i:${k - .5}"></i>` : ''}<span style="--i:${k}">${esc(f)}</span>`).join('');
+  const s = S[p.demo];
+  det.innerHTML = `<div class="tg">${esc(p.tag)} · ${esc(p.stack.join(' · '))}</div><h3>${esc(p.title)}</h3><p class="lede" style="margin:0">${esc(p.line)}</p>
+  <div class="flow" aria-label="Workflow steps">${flow}</div>
+  <div class="cols"><div><h4>The problem</h4><p>${esc(p.problem)}</p></div><div><h4>Why I built it</h4><p>${esc(p.why)}</p></div><div><h4>How it helps</h4><p>${esc(p.helps)}</p></div></div>
+  <div class="imp"><b>${esc(p.impact[0])}</b><div><span>${esc(p.impact[1])}</span><small>${p.live ? '' : 'Estimate. '}${esc(p.impact[2])}</small></div></div>
+  <details${p.live ? ' open' : ''}><summary>What it does, step by step</summary><ol class="steps">${p.does.map(x => `<li>${esc(x)}</li>`).join('')}</ol>${p.creds ? `<p class="note">Needs: ${esc(p.creds.join(', '))}. ${esc(p.edit)}</p>` : ''}</details>
+  ${p.live ? '' : `<div class="acts"><button class="btn sun" id="pdf">Case study + build guide (PDF)</button><button class="btn" id="dl">n8n workflow (JSON)</button></div><p class="note" id="dlst" role="status" style="margin:8px 0 0">PDF for anyone who wants the story and the steps. JSON for builders: in n8n choose Import from file.</p>
+  <div class="demo"><h3 style="font-size:20px">Try it live</h3><p class="note" style="margin:4px 0 0">Runs the exact Claude prompt from the workflow on fictional sample data. Edit it and press run.</p>
+  ${s.fields.map(([k, l, r, v]) => `<label for="f_${k}">${esc(l)}</label><textarea id="f_${k}" rows="${r}">${esc(v)}</textarea>`).join('')}
+  <div class="acts"><button class="btn solid" id="run">Run with Claude</button><span class="note" id="st" role="status"></span></div><div class="out" id="out"><p class="note" style="margin:0">The answer appears here. ${sample ? '' : 'Live runs work when this page is opened in Claude. Here, download the PDF to see the full flow, or the JSON to run it in n8n.'}</p></div></div>`}`;
+  if (p.live) return;
+  document.getElementById('dl').onclick = () => saveFile(`workflows/${p.id}.json`, `${p.id}.json`, document.getElementById('dlst'));
+  document.getElementById('pdf').onclick = () => saveFile(`case-studies/${p.id}.pdf`, `Bhagyshree Dangle - ${p.title}.pdf`.replace(' - ', ' '), document.getElementById('dlst'));
+  const run = document.getElementById('run');
+  if (!sample) run.disabled = true, run.style.opacity = .5;
+  run.onclick = () => runDemo(p);
+}
+
+
+/* one save helper: the Claude downloads capability inside Claude, a normal link everywhere else (GitHub Pages) */
+async function saveFile(path, name, st) {
+  try {
+    if (downloads) { const blob = await (await fetch(path)).blob(); await downloads.save({ filename: name, data: blob }); if (st) st.textContent = 'Saved ' + name + '.'; return; }
+    const a = document.createElement('a'); a.href = path; a.download = name; document.body.appendChild(a); a.click(); a.remove(); if (st) st.textContent = 'Downloading ' + name + '.';
+  } catch (e) { if (st) st.textContent = e?.code === 'declined' ? 'Download cancelled.' : 'Could not save here. The same file is on GitHub.'; }
+}
+
+async function runDemo(p) {
+  const s = S[p.demo], vals = { ...(s.fixed || {}) }, out = document.getElementById('out'), st = document.getElementById('st'), run = document.getElementById('run');
+  s.fields.forEach(([k]) => vals[k] = document.getElementById('f_' + k).value);
+  if (p.demo === 'rca') vals.count = vals.complaints.split('\n').filter(Boolean).length;
+  let prompt = p.demo === 'expense' ? P.expense + '\n\nReceipt:\n' + vals.receipt : fill(P[PROMPT_KEY[p.demo]], vals);
+  if (ctrl) ctrl.abort(); ctrl = new AbortController(); const mine = ctrl;
+  run.disabled = true; st.textContent = 'Claude is working…';
+  const pre = document.createElement('div'); pre.className = 'stream'; out.replaceChildren(pre);
+  try {
+    const res = await sample(prompt, { signal: mine.signal, modelTier: 'default', cache: true, onText: ({ text }) => { if (mine === ctrl) pre.textContent = text; } });
+    if (mine !== ctrl) return;
+    const m = String(res.text).match(/\{[\s\S]*\}/); const j = JSON.parse(m ? m[0] : res.text);
+    out.innerHTML = (p.demo === 'quote' ? rankQuotes(j) : p.demo === 'expense' ? policy(j) : '') + render(j);
+    st.textContent = 'Done. This is the same JSON the n8n workflow receives.';
+  } catch (e) {
+    if (mine !== ctrl) return;
+    st.textContent = e?.code === 'rate_limited' ? 'Busy right now, try again in a minute.' : e?.code === 'not_granted' ? 'Live runs were not allowed in this view.' : 'That run did not finish. Try again.';
+    if (pre.textContent) out.insertAdjacentHTML('beforeend', '<p class="note">Raw answer shown above.</p>');
+  } finally { if (mine === ctrl) run.disabled = false; }
+}
+paint(1);
+document.getElementById('pack2').onclick = e => { e.preventDefault(); saveFile('case-studies/ai-ops-automations-portfolio-pack.pdf', 'Bhagyshree Dangle AI Ops Portfolio.pdf', null); };
+document.getElementById('pack').onclick = () => saveFile('case-studies/ai-ops-automations-portfolio-pack.pdf', 'Bhagyshree Dangle AI Ops Portfolio.pdf', document.getElementById('packst'));
+
+/* ---------- the glass ---------- */
+const cv = document.getElementById('glass'), cx = cv.getContext('2d'), hero = cv.parentElement, again = document.getElementById('again');
+let W = 0, H = 0, dpr = 1, pane = null, shards = [], phase = 'whole', t0 = 0, hint = 1;
+const notes = [['Who owns this??', '#ffe27a', -6], ['Reply to CFO\nbefore 9!!', '#ffb3c1', 5], ['Board pack\nv7 FINAL final', '#c8f0a8', -3], ['Chase visas\n(again)', '#ffd1a1', 7], ['Excel says\n#REF!', '#e2d4ff', -8], ['Where is the\nsigned PO?', '#ffe27a', 4], ['Call back the\nangry client', '#ffb3c1', -5], ['Minutes from\nlast week??', '#c8f0a8', 6], ['Check 200 CVs\nby Friday', '#ffd1a1', -4]];
+function drawPane() {
+  pane = document.createElement('canvas'); pane.width = W * dpr; pane.height = H * dpr;
+  const g = pane.getContext('2d'); g.scale(dpr, dpr);
+  const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, 'rgba(255,246,243,.92)'); gr.addColorStop(.5, 'rgba(255,232,228,.86)'); gr.addColorStop(1, 'rgba(255,246,243,.93)');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2;
+  for (let k = 0; k < 7; k++) { g.beginPath(); g.moveTo(W * k / 6 - 200, 0); g.lineTo(W * k / 6 + 200, H); g.stroke(); }
+  let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const n = W < 600 ? 6 : notes.length, sz = W < 600 ? 118 : 150;
+  for (let i = 0; i < n; i++) {
+    const [txt, col, rot] = notes[i];
+    const cols = W < 600 ? 2 : 5, cx0 = ((i % cols) + .5) / cols * W + (rnd() - .5) * 60, cy0 = (Math.floor(i / cols) + .5) / Math.ceil(n / cols) * Math.min(H * .72, 700) + (W < 600 ? 170 : 200) + (rnd() - .5) * 40;
+    g.save(); g.translate(cx0, cy0); g.rotate(rot * Math.PI / 180);
+    g.fillStyle = 'rgba(60,10,25,.18)'; g.fillRect(-sz / 2 + 6, -sz / 2 + 8, sz, sz);
+    g.fillStyle = col; g.fillRect(-sz / 2, -sz / 2, sz, sz);
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(-26, -sz / 2 - 10, 52, 20);
+    g.fillStyle = '#3b0d1d'; g.font = `700 ${W < 600 ? 21 : 26}px Caveat, cursive`; g.textAlign = 'center';
+    txt.split('\n').forEach((l, k, a) => g.fillText(l, 0, (k - (a.length - 1) / 2) * 26 + 8));
+    g.restore();
+  }
+  g.fillStyle = '#3b0d1d'; g.textAlign = 'center'; g.font = `800 ${W < 600 ? 22 : 34}px Unbounded, sans-serif`;
+  const ty = W < 600 ? 104 : 124;
+  g.fillStyle = 'rgba(255,255,255,.85)'; const tw = Math.min(W - 24, g.measureText('This is how most offices run.').width + 48);
+  g.fillRect(W / 2 - tw / 2, ty - (W < 600 ? 52 : 64), tw, W < 600 ? 84 : 104);
+  g.fillStyle = '#3b0d1d'; g.fillText('This is how most offices run.', W / 2, ty - (W < 600 ? 20 : 22), W - 40);
+  g.font = `700 ${W < 600 ? 15 : 18}px Figtree, sans-serif`; g.fillStyle = '#d9435f'; g.fillText('Tap the glass to break the old way', W / 2, ty + 14, W - 40);
+}
+function size() { const r = hero.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); if (phase === 'whole') { drawPane(); frame(); } }
+function frame() { if (!pane || !pane.width || !W) return; cx.clearRect(0, 0, W, H); if (phase === 'whole') { const off = Math.sin(performance.now() / 600) * 2 * hint; cx.drawImage(pane, 0, off, W, H); } }
+function shatter(x, y) {
+  if (phase !== 'whole') return; phase = 'crack'; t0 = performance.now(); shards = [];
+  const rays = 16, ang = [...Array(rays)].map((_, k) => (k + Math.random() * .7) / rays * Math.PI * 2);
+  const maxR = Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 40, rings = [0];
+  let r = 26; while (r < maxR) { rings.push(r); r *= 1.55 + Math.random() * .25; } rings.push(maxR * 1.2);
+  const pt = (a, rr) => [x + Math.cos(a) * rr, y + Math.sin(a) * rr];
+  for (let k = 0; k < rings.length - 1; k++) for (let j = 0; j < rays; j++) {
+    const a1 = ang[j], a2 = ang[(j + 1) % rays] + (j === rays - 1 ? Math.PI * 2 : 0), j1 = (Math.random() - .5) * 8, j2 = (Math.random() - .5) * 8;
+    const poly = k === 0 ? [[x, y], pt(a1, rings[1] + j1), pt(a2, rings[1] + j2)] : [pt(a1, rings[k]), pt(a2, rings[k]), pt(a2, rings[k + 1] + j2), pt(a1, rings[k + 1] + j1)];
+    const c = poly.reduce((s, p) => [s[0] + p[0] / poly.length, s[1] + p[1] / poly.length], [0, 0]);
+    const d = Math.hypot(c[0] - x, c[1] - y) || 1, sp = 6 + Math.random() * 7 - k * .4;
+    shards.push({ poly: poly.map(p => [p[0] - c[0], p[1] - c[1]]), cx: c[0], cy: c[1], x: c[0], y: c[1], vx: (c[0] - x) / d * sp, vy: (c[1] - y) / d * sp - 3, r: 0, vr: (Math.random() - .5) * .22, delay: d * .9 });
+  }
+  requestAnimationFrame(fly);
+}
+function fly(now) {
+  const t = now - t0; cx.clearRect(0, 0, W, H);
+  if (t < 200) { cx.drawImage(pane, 0, 0, W, H); cx.strokeStyle = 'rgba(255,255,255,.95)'; cx.lineWidth = 1.5; shards.forEach(s => { cx.beginPath(); s.poly.forEach((p, i) => cx[i ? 'lineTo' : 'moveTo'](p[0] + s.cx, p[1] + s.cy)); cx.closePath(); if (Math.hypot(s.cx - shards[0].cx, s.cy - shards[0].cy) < t * 6) cx.stroke(); }); requestAnimationFrame(fly); return; }
+  let alive = 0;
+  for (const s of shards) {
+    const lt = t - 200 - s.delay * .35; if (lt > 0) { s.vy += .55; s.x += s.vx; s.y += s.vy; s.r += s.vr; }
+    if (s.y - 200 > H) continue; alive++;
+    const a = Math.max(0, 1 - Math.max(0, lt) / 1400);
+    cx.save(); cx.globalAlpha = a; cx.translate(s.x, s.y); cx.rotate(s.r);
+    cx.beginPath(); s.poly.forEach((p, i) => cx[i ? 'lineTo' : 'moveTo'](p[0], p[1])); cx.closePath();
+    cx.save(); cx.clip(); cx.drawImage(pane, -s.cx, -s.cy, W, H); cx.restore();
+    cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.lineWidth = 1.2; cx.stroke(); cx.restore();
+  }
+  if (alive && t < 3400) requestAnimationFrame(fly); else { phase = 'gone'; cx.clearRect(0, 0, W, H); cv.style.display = 'none'; again.hidden = false; }
+}
+function rebuild() { phase = 'whole'; cv.style.display = ''; again.hidden = true; size(); }
+if (R) { cv.style.display = 'none'; }
+else {
+  const glassRO = new ResizeObserver(() => size()); glassRO.observe(hero);
+  document.fonts?.ready?.then(() => { if (phase === 'whole') { drawPane(); frame(); } });
+  const idle = () => { if (phase === 'whole') { frame(); requestAnimationFrame(idle); } }; requestAnimationFrame(idle);
+  cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(); shatter(e.clientX - r.left, e.clientY - r.top); });
+  cv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') shatter(W / 2, H / 2); }); cv.tabIndex = 0;
+  addEventListener('scroll', () => { if (phase === 'whole' && scrollY > 120) shatter(W / 2, H * .4); }, { passive: true });
+  again.onclick = () => { rebuild(); requestAnimationFrame(function l() { if (phase === 'whole') { frame(); requestAnimationFrame(l); } }); };
+}
+}
+</script>
+</body>
+</html>
