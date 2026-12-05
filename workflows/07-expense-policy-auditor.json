@@ -1,0 +1,293 @@
+{
+  "name": "Expense Policy Auditor (Claude vision plus coded policy rules)",
+  "versionId": "a50a2b40-da48-4594-bb41-594355450716",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Expense Policy Auditor\nEmployees forward receipts (photo or PDF) to an expenses mailbox. Claude vision reads each receipt. **The travel policy is applied by code, not AI**: meal cap per person, hotel cap per night, alcohol, receipt age, FX conversion to AED and signs of editing. Every receipt is logged; anything outside policy goes back to the employee with the exact reason.\n\nEdit the policy block at the top of **Apply policy rules** to match your company.\n\n**Sheet tab:** Expense Claims\n\nBuilt by Bhagyshree Dangle",
+        "width": 560,
+        "height": 300,
+        "color": 5
+      },
+      "id": "eaf33f18-5676-4319-aafe-ed4648215a52",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 10,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "has:attachment to:expenses@yourcompany.com"
+        },
+        "options": {
+          "downloadAttachments": true,
+          "dataPropertyAttachmentsPrefixName": "attachment_"
+        }
+      },
+      "id": "35157238-5fde-4760-8188-8cbc6a9172ff",
+      "name": "Receipt emailed in",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn every uploaded file into its own item, whatever the upload field was called\nconst out = [];\nfor (const item of $input.all()) {\n  for (const [key, bin] of Object.entries(item.binary || {})) {\n    out.push({ json: { ...item.json, file_name: bin.fileName || key, mime: bin.mimeType || '' }, binary: { data: bin } });\n  }\n}\nif (!out.length) throw new Error('No file was uploaded');\nreturn out;"
+      },
+      "id": "bebf0a00-0fc7-495e-b5a7-fafbd9145e6b",
+      "name": "Split receipts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build one Claude vision request per receipt (image or PDF), straight to the Anthropic Messages API\nconst out = [];\nconst items = $input.all();\nfor (let i = 0; i < items.length; i++) {\n  const bin = items[i].binary.data;\n  const b64 = (await this.helpers.getBinaryDataBuffer(i, 'data')).toString('base64');\n  const isPdf = (bin.mimeType || '').includes('pdf');\n  out.push({ json: {\n    file_name: items[i].json.file_name, sender: items[i].json.from?.value?.[0]?.address || items[i].json.from?.text || '',\n    body: { model: \"claude-sonnet-4-5\", max_tokens: 1500, messages: [{ role: 'user', content: [\n      { type: isPdf ? 'document' : 'image', source: { type: 'base64', media_type: isPdf ? 'application/pdf' : (bin.mimeType || 'image/jpeg'), data: b64 } },\n      { type: 'text', text: \"Read this receipt and extract the facts exactly as printed. Return ONLY valid JSON with keys: merchant, date (YYYY-MM-DD), country, currency (ISO code), total (number), tax (number or 0), category (meal, hotel, taxi, flight, fuel, office, entertainment or other), guests (number of people if shown or 1), nights (number, hotels only, else 0), line_items (array of {description, amount}), contains_alcohol (true or false), handwritten_or_edited (true if anything looks altered), confidence (high, medium or low).\" }\n    ] }] }\n  } });\n}\nreturn out;"
+      },
+      "id": "1c1e046a-ec65-438f-ad04-4713318fe0ca",
+      "name": "Prepare Claude requests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "anthropicApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "id": "f1fcc64a-2a0f-4a62-a1c7-ed5f9e4e5600",
+      "name": "Claude reads receipt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Claude is asked for JSON only. This keeps the workflow alive even if it adds extra words.\nfunction parseAI(raw) {\n  const s = String(raw || '');\n  const m = s.match(/\\{[\\s\\S]*\\}/);\n  try { return JSON.parse(m ? m[0] : s); }\n  catch (e) { return { parse_error: s.slice(0, 400) }; }\n}\n\n// The policy is applied by code, not by AI, so every decision is explainable\n// EDIT YOUR TRAVEL POLICY HERE\nconst p = { meal_cap_per_person_aed: 150, hotel_cap_per_night_aed: 900, max_receipt_age_days: 30, entertainment_allowed: false,\n  fx_to_aed: { AED: 1, USD: 3.6725, EUR: 4.0, GBP: 4.65, INR: 0.043, ZAR: 0.2, CNY: 0.51 } };\nconst r = parseAI(($json.content || []).map(c => c.text || '').join(''));\nconst req = $('Prepare Claude requests').item.json;\nconst rate = Number(p.fx_to_aed[r.currency] ?? 1);\nconst aed = Math.round((Number(r.total) || 0) * rate * 100) / 100;\nconst flags = [];\nconst guests = Math.max(1, Number(r.guests) || 1);\nif (r.category === 'meal' && aed / guests > p.meal_cap_per_person_aed) flags.push(`Meal is AED ${Math.round(aed / guests)} per person, cap is ${p.meal_cap_per_person_aed}`);\nif (r.category === 'hotel' && r.nights && aed / r.nights > p.hotel_cap_per_night_aed) flags.push(`Hotel is AED ${Math.round(aed / r.nights)} per night, cap is ${p.hotel_cap_per_night_aed}`);\nif (r.contains_alcohol) flags.push('Alcohol is not reimbursable');\nif (r.category === 'entertainment' && !p.entertainment_allowed) flags.push('Entertainment needs pre approval');\nif (r.date) { const age = (Date.now() - new Date(r.date)) / 864e5; if (age > p.max_receipt_age_days) flags.push(`Receipt is ${Math.round(age)} days old, limit is ${p.max_receipt_age_days}`); }\nif (r.handwritten_or_edited) flags.push('Receipt looks edited or handwritten, needs manual check');\nif (r.confidence === 'low') flags.push('Receipt was hard to read');\nreturn { json: {\n  received_at: new Date().toISOString().slice(0, 16).replace('T', ' '), employee: req.sender, file_name: req.file_name,\n  merchant: r.merchant || '', date: r.date || '', category: r.category || 'other', currency: r.currency || '', total: Number(r.total) || 0,\n  total_aed: aed, guests, verdict: flags.length ? 'Needs review' : 'Within policy', issues: flags.join('; '),\n  line_items: (r.line_items || []).map(l => `${l.description}: ${l.amount}`).join('; ')\n} };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "fb0019a0-db08-4199-b4f0-34287d59ebd5",
+      "name": "Apply policy rules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Expense Claims"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "c13c6dcb-4eca-41ec-8927-262dc86c89f5",
+      "name": "Log claim",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e20f97bc-4096-4b18-9b7b-10ef06be17e5",
+              "leftValue": "={{ $('Apply policy rules').item.json.verdict }}",
+              "rightValue": "Needs review",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "61ec87b0-4837-4af5-9534-509cef47860d",
+      "name": "Outside policy?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Apply policy rules').item.json.employee }}",
+        "subject": "=Receipt needs a second look: {{ $('Apply policy rules').item.json.merchant }}",
+        "emailType": "html",
+        "message": "=<p>Hi, thanks for sending your receipt from <b>{{ $('Apply policy rules').item.json.merchant }}</b> ({{ $('Apply policy rules').item.json.currency }} {{ $('Apply policy rules').item.json.total }}, about AED {{ $('Apply policy rules').item.json.total_aed }}).</p><p>It needs a review because: <b>{{ $('Apply policy rules').item.json.issues }}</b></p><p>Reply with a short justification or a corrected receipt and finance will take it from there.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "2e5daed0-79e2-4f5b-83a3-95e60e89e21e",
+      "name": "Explain to employee",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1760,
+        -100
+      ]
+    }
+  ],
+  "connections": {
+    "Receipt emailed in": {
+      "main": [
+        [
+          {
+            "node": "Split receipts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split receipts": {
+      "main": [
+        [
+          {
+            "node": "Prepare Claude requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Claude requests": {
+      "main": [
+        [
+          {
+            "node": "Claude reads receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude reads receipt": {
+      "main": [
+        [
+          {
+            "node": "Apply policy rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply policy rules": {
+      "main": [
+        [
+          {
+            "node": "Log claim",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log claim": {
+      "main": [
+        [
+          {
+            "node": "Outside policy?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outside policy?": {
+      "main": [
+        [
+          {
+            "node": "Explain to employee",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,420 @@
+{
+  "name": "Board Minutes Agent (transcript to minutes and action chasing)",
+  "versionId": "4dbde773-a7c1-4fa9-b7f3-38f7654f5abb",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Board Minutes Agent\nDrop a meeting transcript (.txt or .vtt export from Teams, Zoom or Meet) into a Google Drive folder. Claude writes formal minutes with decisions, resolutions and an action register. The minutes land in Gmail **as a draft** for the company secretary to approve, and every action is added to the Action Register.\n\nEvery morning a second branch chases owners whose actions are due within 2 days or overdue, one email per owner.\n\n**Sheet tab:** Action Register\n\nBuilt by Bhagyshree Dangle",
+        "width": 560,
+        "height": 300,
+        "color": 5
+      },
+      "id": "df6e075a-a30f-4886-ba54-32f9ad9e666b",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_DRIVE_FOLDER_URL_HERE"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "id": "15417759-5841-4db5-a129-778fff766ed1",
+      "name": "New transcript in folder",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "options": {}
+      },
+      "id": "dbdeae0c-f3e2-4511-b57a-806a25c223e1",
+      "name": "Download transcript",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "binaryPropertyName": "data",
+        "options": {}
+      },
+      "id": "941d901f-4ba2-4545-a2d0-fecd55d25cf9",
+      "name": "Read transcript text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('New transcript in folder').first().json;\nconst t = $input.first().json;\nreturn [{ json: { file_name: f.name || 'transcript', transcript: String(t.text || t.data || '') } }];"
+      },
+      "id": "e8f66e6a-dddf-4b7a-a3f3-f1c740ef2af3",
+      "name": "Prepare transcript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an experienced company secretary. Turn this meeting transcript into formal minutes.\n\nMeeting file: {{ $json.file_name }}\nToday is {{ $now.toFormat('d LLLL yyyy') }}.\n\nTranscript:\n{{ $json.transcript.slice(0, 60000) }}\n\nRules: be neutral and factual, no opinions. Record decisions exactly. Never invent an owner or a date; use \"To be confirmed\" instead.\n\nReturn ONLY valid JSON with keys:\nmeeting_title, meeting_date (YYYY-MM-DD or null), attendees (array),\nagenda (array of {item, discussion (2 to 3 sentences), decision}),\nresolutions (array of short formal sentences starting with \"RESOLVED that\"),\naction_items (array of {task, owner, owner_email (only if said in the meeting, else empty), due_date (YYYY-MM-DD or null)}),\nopen_questions (array of strings)."
+      },
+      "id": "02cc75ac-de3e-48c2-ac98-f0f7daca4949",
+      "name": "Write minutes with Claude",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-4-5"
+        },
+        "options": {
+          "maxTokensToSample": 4000,
+          "temperature": 0.2
+        }
+      },
+      "id": "5fc7a23e-b639-4796-818a-47e96ba14706",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        880,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Claude is asked for JSON only. This keeps the workflow alive even if it adds extra words.\nfunction parseAI(raw) {\n  const s = String(raw || '');\n  const m = s.match(/\\{[\\s\\S]*\\}/);\n  try { return JSON.parse(m ? m[0] : s); }\n  catch (e) { return { parse_error: s.slice(0, 400) }; }\n}\n\nconst m = parseAI($input.first().json.text);\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');\nconst agenda = (m.agenda || []).map((a, i) => `<h3>${i + 1}. ${esc(a.item)}</h3><p>${esc(a.discussion)}</p><p><b>Decision:</b> ${esc(a.decision || 'None recorded')}</p>`).join('');\nconst res = (m.resolutions || []).map(r => `<li>${esc(r)}</li>`).join('');\nconst acts = (m.action_items || []).map(a => `<tr><td>${esc(a.task)}</td><td>${esc(a.owner)}</td><td>${esc(a.due_date || 'To be confirmed')}</td></tr>`).join('');\nconst html = `<h1>Minutes: ${esc(m.meeting_title)}</h1><p><b>Date:</b> ${esc(m.meeting_date || 'To be confirmed')}<br><b>Present:</b> ${esc((m.attendees || []).join(', '))}</p>${agenda}<h2>Resolutions</h2><ol>${res}</ol><h2>Action register</h2><table border=\"1\" cellpadding=\"6\" style=\"border-collapse:collapse\"><tr><th>Action</th><th>Owner</th><th>Due</th></tr>${acts}</table><h2>Open questions</h2><ul>${(m.open_questions || []).map(q => `<li>${esc(q)}</li>`).join('')}</ul><p><i>Draft prepared by AI for review by the company secretary.</i></p>`;\nreturn [{ json: { title: m.meeting_title || 'Meeting', html, actions: m.action_items || [] } }];"
+      },
+      "id": "29f45dec-82cc-4a1a-ae97-0b1c32060df6",
+      "name": "Build minutes document",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Draft minutes: {{ $json.title }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "sendTo": "company.secretary@yourcompany.com"
+        }
+      },
+      "id": "bf305acb-5123-4de3-9253-70fad2cefc81",
+      "name": "Draft minutes for approval",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1400,
+        -120
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const m = $input.first().json;\nreturn (m.actions || []).map((a, i) => ({ json: {\n  action_id: `${(m.title || 'MTG').slice(0, 12).replace(/\\W+/g, '').toUpperCase()}-${Date.now().toString().slice(-5)}-${i + 1}`,\n  meeting: m.title, task: a.task, owner: a.owner, owner_email: a.owner_email || '',\n  due_date: a.due_date || '', status: 'Open', last_chased: ''\n} }));"
+      },
+      "id": "2271d9d3-2fda-44b0-b794-fa4450d80668",
+      "name": "One row per action",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Action Register"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "124d2dde-ead1-4ff4-8d09-ee0b9608bd52",
+      "name": "Add to Action Register",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1620,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "f02b65a6-8a70-49d3-b49c-6e44a4ab1687",
+      "name": "Every weekday 9am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Action Register"
+        },
+        "options": {}
+      },
+      "id": "c4f40d0d-9236-4b50-a26a-2f9f3e6cd734",
+      "name": "Read Action Register",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Find open actions that are overdue or due in the next 2 days, and group them by owner\nconst today = new Date(); today.setHours(0, 0, 0, 0);\nconst soon = new Date(today); soon.setDate(soon.getDate() + 2);\nconst due = $input.all().map(i => i.json).filter(r =>\n  String(r.status).toLowerCase() !== 'done' && r.owner_email && r.due_date && new Date(r.due_date) <= soon);\nconst byOwner = {};\nfor (const r of due) (byOwner[r.owner_email] ??= []).push(r);\nreturn Object.entries(byOwner).map(([email, rows]) => ({ json: {\n  owner_email: email, owner: rows[0].owner, count: rows.length,\n  html: '<p>Hi ' + rows[0].owner + ', a quick reminder on your actions from recent meetings:</p><ul>' +\n    rows.map(r => `<li><b>${r.task}</b> (${r.meeting}), due ${r.due_date}${new Date(r.due_date) < today ? ' <b style=\"color:#c0392b\">OVERDUE</b>' : ''}</li>`).join('') +\n    '</ul><p>Reply to this email with an update, or mark the action Done in the register. Thank you.</p>'\n} }));"
+      },
+      "id": "f2bfa95f-9b74-43aa-9d10-3a6f928cd03c",
+      "name": "Find actions due soon",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.owner_email }}",
+        "subject": "=Reminder: {{ $json.count }} action(s) due from recent meetings",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "c037cf32-4d5d-416f-bd98-a60ad4e4d6b6",
+      "name": "Chase the owner",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        660,
+        520
+      ]
+    }
+  ],
+  "connections": {
+    "New transcript in folder": {
+      "main": [
+        [
+          {
+            "node": "Download transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download transcript": {
+      "main": [
+        [
+          {
+            "node": "Read transcript text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read transcript text": {
+      "main": [
+        [
+          {
+            "node": "Prepare transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare transcript": {
+      "main": [
+        [
+          {
+            "node": "Write minutes with Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write minutes with Claude": {
+      "main": [
+        [
+          {
+            "node": "Build minutes document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build minutes document": {
+      "main": [
+        [
+          {
+            "node": "Draft minutes for approval",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "One row per action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One row per action": {
+      "main": [
+        [
+          {
+            "node": "Add to Action Register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every weekday 9am": {
+      "main": [
+        [
+          {
+            "node": "Read Action Register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Action Register": {
+      "main": [
+        [
+          {
+            "node": "Find actions due soon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find actions due soon": {
+      "main": [
+        [
+          {
+            "node": "Chase the owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write minutes with Claude",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

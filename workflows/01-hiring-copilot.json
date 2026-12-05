@@ -1,0 +1,429 @@
+{
+  "name": "Hiring Copilot (CV screening with evidence)",
+  "versionId": "346b3a38-9885-44ea-873f-5c1ef8ed5620",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Hiring Copilot\nA candidate applies through the form with their CV. The workflow reads the PDF, pulls the job description for that role from Google Sheets, and Claude scores the CV against every must have requirement **with quoted evidence**. Every candidate is logged. Strong candidates go to the hiring manager with interview questions, and an invite is saved as a draft so a human always decides.\n\n**Sheet tabs:** Roles (role, job_description, must_haves, hiring_manager_email), Candidates\n\nBuilt by Bhagyshree Dangle",
+        "width": 560,
+        "height": 300,
+        "color": 5
+      },
+      "id": "ff180828-c7ca-4bac-95d5-5817bc9cdd71",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Apply to join us",
+        "formDescription": "Upload your CV as a PDF. A real person reviews every shortlist.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Role applied for",
+              "requiredField": true,
+              "placeholder": "Operations Analyst"
+            },
+            {
+              "fieldLabel": "CV",
+              "fieldType": "file",
+              "acceptFileTypes": ".pdf",
+              "multipleFiles": false,
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "path": "apply",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Thank you. Your application is in and a real person will review it."
+            }
+          }
+        }
+      },
+      "id": "b32a4c90-c086-4a30-b9f7-4f0f22366cf1",
+      "name": "Candidate applies",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "922d8d2f-d6f6-4aaa-94c6-6cb2d23bca36"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn every uploaded file into its own item, whatever the upload field was called\nconst out = [];\nfor (const item of $input.all()) {\n  for (const [key, bin] of Object.entries(item.binary || {})) {\n    out.push({ json: { ...item.json, file_name: bin.fileName || key, mime: bin.mimeType || '' }, binary: { data: bin } });\n  }\n}\nif (!out.length) throw new Error('No file was uploaded');\nreturn out;"
+      },
+      "id": "be63061b-c66d-452e-b5e7-8a9ab5e0c750",
+      "name": "Split uploaded files",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "data",
+        "options": {}
+      },
+      "id": "903d551e-89d6-4079-9cd9-500897791a0f",
+      "name": "Read CV text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Roles"
+        },
+        "options": {},
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "role",
+              "lookupValue": "={{ $('Candidate applies').first().json['Role applied for'] }}"
+            }
+          ]
+        }
+      },
+      "id": "61903265-589b-4f9e-9520-c48890b6283d",
+      "name": "Look up the role",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        660,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const role = $('Candidate applies').first().json['Role applied for'];\nconst jd = $('Look up the role').first().json;\nconst cv = $('Read CV text').first().json;\nreturn [{ json: {\n  candidate_email: $('Candidate applies').first().json['Email'],\n  role,\n  job_description: jd.job_description || 'No job description found for this role.',\n  must_haves: jd.must_haves || '',\n  hiring_manager_email: jd.hiring_manager_email || '',\n  cv_text: String(cv.text || cv.data || '').replace(/\\s+/g, ' ')\n} }];"
+      },
+      "id": "e86ca650-38e8-447e-8a96-203195d89faa",
+      "name": "Prepare screening",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a fair, evidence based recruiter screening a CV for this role.\n\nRole: {{ $json.role }}\nJob description:\n{{ $json.job_description }}\nMust have requirements: {{ $json.must_haves }}\n\nCandidate CV text:\n{{ $json.cv_text.slice(0, 12000) }}\n\nFairness rules: ignore name, age, gender, nationality, religion, marital status and photo. Judge only skills and evidence.\nScore each must have as met, partial or missing, and quote the CV line that proves it.\n\nReturn ONLY valid JSON with keys:\ncandidate_name, current_title, years_experience (number),\nrequirements (array of {requirement, verdict, evidence}),\nstrengths (array of 3 short strings), gaps (array of short strings),\nfit_score (integer 0 to 100), recommendation (shortlist, maybe or reject),\nsummary (two sentences for the hiring manager),\ninterview_questions (array of 3 questions that probe the gaps)."
+      },
+      "id": "88c12904-ec1d-4c91-8237-2ce96140f7cf",
+      "name": "Screen CV with Claude",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-4-5"
+        },
+        "options": {
+          "maxTokensToSample": 4000,
+          "temperature": 0.2
+        }
+      },
+      "id": "bbdb52c9-db94-4b46-9355-fbf257842e53",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1100,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Claude is asked for JSON only. This keeps the workflow alive even if it adds extra words.\nfunction parseAI(raw) {\n  const s = String(raw || '');\n  const m = s.match(/\\{[\\s\\S]*\\}/);\n  try { return JSON.parse(m ? m[0] : s); }\n  catch (e) { return { parse_error: s.slice(0, 400) }; }\n}\n\nconst ai = parseAI($input.first().json.text);\nconst c = $('Prepare screening').first().json;\nconst reqs = (ai.requirements || []).map(r => `${r.verdict === 'met' ? 'MET' : r.verdict === 'partial' ? 'PARTIAL' : 'MISSING'}: ${r.requirement}`).join(' | ');\nreturn [{ json: {\n  screened_at: new Date().toISOString().slice(0, 16).replace('T', ' '),\n  role: c.role, candidate_name: ai.candidate_name || '', candidate_email: c.candidate_email,\n  current_title: ai.current_title || '', years_experience: ai.years_experience || '',\n  fit_score: Number(ai.fit_score) || 0, recommendation: ai.recommendation || 'maybe',\n  requirements: reqs, strengths: (ai.strengths || []).join('; '), gaps: (ai.gaps || []).join('; '),\n  summary: ai.summary || ai.parse_error || '',\n  interview_questions: (ai.interview_questions || []).map((q, i) => `${i + 1}. ${q}`).join('\\n'),\n  hiring_manager_email: c.hiring_manager_email, status: 'Awaiting manager review'\n} }];"
+      },
+      "id": "1367885a-4ba0-4d3a-a1b7-a55784e5cf98",
+      "name": "Parse screening",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Candidates"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "473d5eb9-0af6-4bfb-a7a6-b79198dd2a17",
+      "name": "Log candidate",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1620,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7ef1aa59-d06a-426b-873a-a05bd50bb1bb",
+              "leftValue": "={{ $('Parse screening').item.json.fit_score }}",
+              "rightValue": 75,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "d4d736b1-cf81-4707-b240-4332758604ae",
+      "name": "Score 75 or more?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1840,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Parse screening').item.json.hiring_manager_email }}",
+        "subject": "=Shortlist: {{ $('Parse screening').item.json.candidate_name }} scored {{ $('Parse screening').item.json.fit_score }} for {{ $('Parse screening').item.json.role }}",
+        "emailType": "html",
+        "message": "=<h2>{{ $('Parse screening').item.json.candidate_name }} ({{ $('Parse screening').item.json.current_title }})</h2><p>{{ $('Parse screening').item.json.summary }}</p><p><b>Requirements:</b> {{ $('Parse screening').item.json.requirements }}</p><p><b>Strengths:</b> {{ $('Parse screening').item.json.strengths }}</p><p><b>Gaps:</b> {{ $('Parse screening').item.json.gaps }}</p><p><b>Ask in interview:</b><br>{{ $('Parse screening').item.json.interview_questions.replaceAll('\\n', '<br>') }}</p><p>An invite is waiting in Drafts. Send it only if you agree.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d775973c-3191-4005-928a-8f23a9f3ebc6",
+      "name": "Brief hiring manager",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2080,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Interview for {{ $('Parse screening').item.json.role }}",
+        "emailType": "html",
+        "message": "=<p>Hi {{ $('Parse screening').item.json.candidate_name.split(' ')[0] }},</p><p>Thank you for applying for the {{ $('Parse screening').item.json.role }} role. We enjoyed reading your CV and would love to speak with you. Please pick a time that suits you here: PASTE_YOUR_BOOKING_LINK</p><p>Best regards</p>",
+        "options": {
+          "sendTo": "={{ $('Parse screening').item.json.candidate_email }}"
+        }
+      },
+      "id": "cf7720fa-ce01-4226-985d-49862c7439ee",
+      "name": "Draft interview invite",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2300,
+        -120
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Candidate applies": {
+      "main": [
+        [
+          {
+            "node": "Split uploaded files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split uploaded files": {
+      "main": [
+        [
+          {
+            "node": "Read CV text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CV text": {
+      "main": [
+        [
+          {
+            "node": "Look up the role",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up the role": {
+      "main": [
+        [
+          {
+            "node": "Prepare screening",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare screening": {
+      "main": [
+        [
+          {
+            "node": "Screen CV with Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Screen CV with Claude": {
+      "main": [
+        [
+          {
+            "node": "Parse screening",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse screening": {
+      "main": [
+        [
+          {
+            "node": "Log candidate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log candidate": {
+      "main": [
+        [
+          {
+            "node": "Score 75 or more?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score 75 or more?": {
+      "main": [
+        [
+          {
+            "node": "Brief hiring manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brief hiring manager": {
+      "main": [
+        [
+          {
+            "node": "Draft interview invite",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Screen CV with Claude",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

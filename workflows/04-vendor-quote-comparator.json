@@ -1,0 +1,420 @@
+{
+  "name": "Vendor Quote Comparator (Claude reads, code calculates)",
+  "versionId": "8d770a9a-1df9-486f-95ac-8d64b9e7aa38",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Vendor Quote Comparator\nUpload 2 to 5 supplier quotations (PDF) with your requirements. Claude extracts every line item, delivery time, payment term and missing requirement. **Code, not AI, does the maths**: totals, the price spread and a weighted score (price 60, delivery 20, compliance 20). Claude then drafts a negotiation email to the preferred vendor using the competing offer. The comparison is emailed to you and logged.\n\n**Sheet tab:** Quote Comparisons\n\nBuilt by Bhagyshree Dangle",
+        "width": 560,
+        "height": 300,
+        "color": 5
+      },
+      "id": "1071e689-2e27-4d47-914d-04acba216cef",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Compare supplier quotes",
+        "formDescription": "Upload the PDF quotations you received for one request.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "RFQ title",
+              "requiredField": true,
+              "placeholder": "Office laptops Q1"
+            },
+            {
+              "fieldLabel": "Requirements",
+              "fieldType": "textarea",
+              "placeholder": "40 laptops, 16GB RAM, 3 year warranty, delivery within 14 days"
+            },
+            {
+              "fieldLabel": "Your email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Quotes",
+              "fieldType": "file",
+              "acceptFileTypes": ".pdf",
+              "multipleFiles": true,
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "path": "compare-quotes",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Thank you. The comparison will reach your inbox in about a minute."
+            }
+          }
+        }
+      },
+      "id": "3745f11a-936e-480a-a35e-886f7dd72379",
+      "name": "RFQ form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "ed3d812b-68e7-4f70-b98f-96b2ee2b7ce3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn every uploaded file into its own item, whatever the upload field was called\nconst out = [];\nfor (const item of $input.all()) {\n  for (const [key, bin] of Object.entries(item.binary || {})) {\n    out.push({ json: { ...item.json, file_name: bin.fileName || key, mime: bin.mimeType || '' }, binary: { data: bin } });\n  }\n}\nif (!out.length) throw new Error('No file was uploaded');\nreturn out;"
+      },
+      "id": "c3347d0e-7cda-4a4c-9fc9-dbad90b0e46a",
+      "name": "Split uploaded files",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "data",
+        "options": {}
+      },
+      "id": "0a1dc769-8afb-4321-a163-a38d50c3f786",
+      "name": "Read each quote",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c9ebf6a0-d528-4388-a3da-40fa1ee321cc",
+              "name": "file_name",
+              "type": "string",
+              "value": "={{ $('Split uploaded files').item.json.file_name }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "8d5f6e76-b3a9-465c-82f2-1843c7e7e30d",
+      "name": "Keep file names",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('RFQ form').first().json;\nconst quotes = $input.all().map((i, n) => `=== QUOTE ${n + 1}: ${i.json.file_name} ===\\n${String(i.json.text || '').replace(/\\s+/g, ' ').slice(0, 15000)}`);\nreturn [{ json: { rfq_title: f['RFQ title'], requirements: f['Requirements'], requester_email: f['Your email'], quotes: quotes.join('\\n\\n') } }];"
+      },
+      "id": "734f860b-f665-4d8f-a506-9f6f6a3cc205",
+      "name": "Bundle quotes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a procurement analyst. Read these supplier quotations for the same request and extract the facts. Do NOT do any maths; just extract numbers exactly as written.\n\nRequest: {{ $json.rfq_title }}\nRequirements: {{ $json.requirements }}\n\n{{ $json.quotes }}\n\nReturn ONLY valid JSON with key vendors: an array of\n{vendor, file_name, currency, line_items (array of {item, quantity (number), unit_price (number)}),\n delivery_days (number or null), payment_terms, warranty, validity_days (number or null),\n extra_charges (number, shipping or setup fees, 0 if none),\n missing_requirements (array of requirements this quote does not meet),\n risks (array of short strings)}."
+      },
+      "id": "8fd42b0d-bcc8-4dce-b022-a3578cdaa45e",
+      "name": "Extract quotes with Claude",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-4-5"
+        },
+        "options": {
+          "maxTokensToSample": 4000,
+          "temperature": 0.2
+        }
+      },
+      "id": "58f730c2-6d49-4cd7-b774-a413e77912d4",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1100,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Claude is asked for JSON only. This keeps the workflow alive even if it adds extra words.\nfunction parseAI(raw) {\n  const s = String(raw || '');\n  const m = s.match(/\\{[\\s\\S]*\\}/);\n  try { return JSON.parse(m ? m[0] : s); }\n  catch (e) { return { parse_error: s.slice(0, 400) }; }\n}\n\n// Claude reads. Code calculates. Totals and ranking are done here so no number is guessed.\nconst ai = parseAI($input.first().json.text);\nconst v = (ai.vendors || []).map(x => {\n  const items = (x.line_items || []).reduce((s, l) => s + (Number(l.quantity) || 0) * (Number(l.unit_price) || 0), 0);\n  return { ...x, total: Math.round((items + (Number(x.extra_charges) || 0)) * 100) / 100 };\n}).filter(x => x.total > 0);\nif (!v.length) throw new Error('No priced quotes could be read');\nconst minT = Math.min(...v.map(x => x.total)), maxT = Math.max(...v.map(x => x.total));\nconst days = v.map(x => x.delivery_days).filter(d => d != null);\nconst minD = days.length ? Math.min(...days) : null;\nv.forEach(x => {\n  const price = (minT / x.total) * 60;\n  const speed = x.delivery_days != null && minD ? (minD / x.delivery_days) * 20 : 10;\n  const comply = Math.max(0, 20 - (x.missing_requirements || []).length * 5);\n  x.score = Math.round(price + speed + comply);\n});\nv.sort((a, b) => b.score - a.score);\nconst best = v[0], cheapest = v.reduce((a, b) => a.total < b.total ? a : b);\nconst cur = best.currency || '';\nconst table = v.map((x, i) => `<tr${i === 0 ? ' style=\"background:#fff4d6\"' : ''}><td>${x.vendor}</td><td align=\"right\">${cur} ${x.total.toLocaleString()}</td><td>${x.delivery_days ?? 'n/a'} days</td><td>${x.payment_terms || ''}</td><td>${(x.missing_requirements || []).join(', ') || 'None'}</td><td align=\"right\"><b>${x.score}</b></td></tr>`).join('');\nreturn [{ json: {\n  rfq_title: $('Bundle quotes').first().json.rfq_title,\n  requester_email: $('Bundle quotes').first().json.requester_email,\n  best_vendor: best.vendor, best_total: best.total, cheapest_vendor: cheapest.vendor, cheapest_total: cheapest.total,\n  currency: cur, spread: Math.round((maxT - minT) * 100) / 100,\n  saving_vs_highest: Math.round((maxT - best.total) * 100) / 100,\n  premium_vs_cheapest: Math.round((best.total - cheapest.total) * 100) / 100,\n  table_html: `<table border=\"1\" cellpadding=\"6\" style=\"border-collapse:collapse\"><tr><th>Vendor</th><th>Total</th><th>Delivery</th><th>Payment</th><th>Gaps</th><th>Score /100</th></tr>${table}</table><p>Score = price 60, delivery 20, compliance 20.</p>`,\n  rows: v.map(x => ({ rfq: $('Bundle quotes').first().json.rfq_title, vendor: x.vendor, currency: x.currency, total: x.total, delivery_days: x.delivery_days, payment_terms: x.payment_terms, warranty: x.warranty, gaps: (x.missing_requirements || []).join('; '), risks: (x.risks || []).join('; '), score: x.score, compared_on: new Date().toISOString().slice(0, 10) })),\n  context: JSON.stringify(v.map(x => ({ vendor: x.vendor, total: x.total, delivery_days: x.delivery_days, payment_terms: x.payment_terms, gaps: x.missing_requirements })))\n} }];"
+      },
+      "id": "fb85a557-d977-4ed4-8ff5-c4f89ba7d2e7",
+      "name": "Calculate and rank",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a polite but firm procurement negotiator.\n\nWe plan to award \"{{ $json.rfq_title }}\" to {{ $json.best_vendor }} (total {{ $json.currency }} {{ $json.best_total }}).\nThe lowest price we received is {{ $json.currency }} {{ $json.cheapest_total }} from another supplier.\nAll quotes: {{ $json.context }}\n\nWrite a short email to {{ $json.best_vendor }} that asks them to improve their price or payment terms, uses the competing offer without naming the other supplier, and keeps the relationship warm. Under 140 words. Return only the email body as plain text."
+      },
+      "id": "775274db-4a8c-4bdb-b7f1-203bfa047652",
+      "name": "Draft negotiation email",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1620,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-4-5"
+        },
+        "options": {
+          "maxTokensToSample": 4000,
+          "temperature": 0.2
+        }
+      },
+      "id": "a41c2fdd-1f24-4c98-9c79-d5d2227f06a2",
+      "name": "Claude negotiator",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1620,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Calculate and rank').item.json.requester_email }}",
+        "subject": "=Quote comparison: {{ $('Calculate and rank').item.json.rfq_title }}, recommend {{ $('Calculate and rank').item.json.best_vendor }}",
+        "emailType": "html",
+        "message": "=<h2>Recommended: {{ $('Calculate and rank').item.json.best_vendor }}</h2><p>Price spread across quotes: {{ $('Calculate and rank').item.json.currency }} {{ $('Calculate and rank').item.json.spread }}. Saving versus the highest quote: {{ $('Calculate and rank').item.json.currency }} {{ $('Calculate and rank').item.json.saving_vs_highest }}. {{ $('Calculate and rank').item.json.premium_vs_cheapest > 0 ? 'The recommended vendor costs ' + $('Calculate and rank').item.json.currency + ' ' + $('Calculate and rank').item.json.premium_vs_cheapest + ' more than the cheapest quote, justified by faster delivery or fewer gaps. Use the negotiation email below to close that gap.' : 'The recommended vendor is also the cheapest.' }}</p>{{ $('Calculate and rank').item.json.table_html }}<h3>Draft negotiation email</h3><p style=\"white-space:pre-line\">{{ $json.text }}</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "4a5a9555-e54e-4ff3-a52c-1f9984114c9d",
+      "name": "Email the comparison",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1920,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "rows",
+        "options": {}
+      },
+      "id": "a7efdde0-dc86-47b0-bd8b-d2d28d5cb545",
+      "name": "Vendor rows",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Quote Comparisons"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "12f00218-8566-4f72-8197-bc1122dd260c",
+      "name": "Log comparison",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2140,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "RFQ form": {
+      "main": [
+        [
+          {
+            "node": "Split uploaded files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split uploaded files": {
+      "main": [
+        [
+          {
+            "node": "Read each quote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read each quote": {
+      "main": [
+        [
+          {
+            "node": "Keep file names",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep file names": {
+      "main": [
+        [
+          {
+            "node": "Bundle quotes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bundle quotes": {
+      "main": [
+        [
+          {
+            "node": "Extract quotes with Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract quotes with Claude": {
+      "main": [
+        [
+          {
+            "node": "Calculate and rank",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate and rank": {
+      "main": [
+        [
+          {
+            "node": "Draft negotiation email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Vendor rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft negotiation email": {
+      "main": [
+        [
+          {
+            "node": "Email the comparison",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vendor rows": {
+      "main": [
+        [
+          {
+            "node": "Log comparison",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract quotes with Claude",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude negotiator": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Draft negotiation email",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

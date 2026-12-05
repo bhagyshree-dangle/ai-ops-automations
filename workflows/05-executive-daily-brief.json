@@ -1,0 +1,343 @@
+{
+  "name": "Executive Daily Brief (calendar, inbox and news at 7am)",
+  "versionId": "aa4947f8-7124-4d1f-b402-6375e03dca42",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Executive Daily Brief\nEvery weekday at 7am it reads today's calendar, the last 24 hours of unread email and news on a watchlist. Claude turns it into one brief: the most important thing today, prep notes for every meeting, the 5 emails that truly need a reply (with a suggested line), and when to do deep work.\n\nEdit **Brief settings** for the executive's email, priorities, watchlist and timezone.\n\nBuilt by Bhagyshree Dangle",
+        "width": 560,
+        "height": 300,
+        "color": 5
+      },
+      "id": "306a7004-42f9-436a-81db-7b724b80a376",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "95031978-d10b-4580-97fa-cf44824da195",
+      "name": "Every weekday 7am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "19a37c3c-69ac-4150-b8dd-e62b187cd177",
+              "name": "send_to",
+              "type": "string",
+              "value": "executive@yourcompany.com"
+            },
+            {
+              "id": "f5d49856-fd87-450c-9fd6-054fef1e4620",
+              "name": "priorities",
+              "type": "string",
+              "value": "Close the Africa distribution deal, hire a CFO, keep Q1 costs flat"
+            },
+            {
+              "id": "39690c0d-0a42-419a-bca0-482f5336d190",
+              "name": "watchlist",
+              "type": "string",
+              "value": "\"FMCG Africa\" OR \"Dubai real estate\" OR \"Group SNS\""
+            },
+            {
+              "id": "5dfcbfcd-bde6-41ee-91c8-ea8f45e0977c",
+              "name": "timezone",
+              "type": "string",
+              "value": "Asia/Dubai"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "e864ce11-cb4f-4cf9-9855-dfdfdee53d5b",
+      "name": "Brief settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": "primary"
+        },
+        "returnAll": true,
+        "timeMin": "={{ $now.startOf('day') }}",
+        "timeMax": "={{ $now.endOf('day') }}",
+        "options": {
+          "orderBy": "startTime",
+          "singleEvents": true
+        }
+      },
+      "id": "cb49ed5d-1a2b-4c20-abf7-303bb7312c6f",
+      "name": "Today in calendar",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        440,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 40,
+        "filters": {
+          "q": "is:unread newer_than:1d -category:promotions -category:social"
+        }
+      },
+      "id": "5eacea4a-eab8-4c7b-8d8a-9c35ed13438f",
+      "name": "Unread emails",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        660,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://news.google.com/rss/search?q={{ encodeURIComponent($('Brief settings').first().json.watchlist + ' when:1d') }}&hl=en&gl=AE&ceid=AE:en",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "9908edfb-c80f-4d9d-bb9d-c56d6bb0d807",
+      "name": "Watchlist news",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Brief settings').first().json;\nconst t = d => d ? new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: cfg.timezone }) : 'All day';\nconst meetings = $('Today in calendar').all().map(i => i.json).filter(e => e.summary)\n  .map(e => `${t(e.start?.dateTime)} to ${t(e.end?.dateTime)} | ${e.summary} | with: ${(e.attendees || []).map(a => a.email).slice(0, 8).join(', ')} | ${String(e.description || '').replace(/\\s+/g, ' ').slice(0, 300)}`);\nconst emails = $('Unread emails').all().map(i => i.json).filter(m => m.id)\n  .map(m => `From: ${m.From} | Subject: ${m.Subject} | ${String(m.snippet || '').slice(0, 250)}`);\nconst xml = $('Watchlist news').first().json.data || '';\n\nfunction headlines(xml, n) {\n  const items = [...String(xml || '').matchAll(/<item>([\\s\\S]*?)<\\/item>/g)].slice(0, n || 5);\n  const pick = (s, tag) => ((s.match(new RegExp('<' + tag + '>([\\\\s\\\\S]*?)<\\\\/' + tag + '>')) || [])[1] || '')\n    .replace(/<!\\[CDATA\\[|\\]\\]>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, \"'\").replace(/&quot;/g, '\"').trim();\n  return items.map(m => '- ' + pick(m[1], 'title') + ' (' + pick(m[1], 'pubDate').slice(5, 16) + ')');\n}\n\nreturn [{ json: { ...cfg,\n  meetings: meetings.join('\\n') || 'No meetings today.',\n  emails: emails.join('\\n') || 'Inbox zero.',\n  news: headlines(xml, 8).join('\\n') || 'No news.' } }];"
+      },
+      "id": "3b00fb55-9e9d-479e-a39b-5cbdac2c0980",
+      "name": "Bundle the day",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the chief of staff preparing a 7am brief for an executive. Be crisp. No fluff.\n\nToday: {{ $now.toFormat('cccc d LLLL yyyy') }}\nExecutive priorities this quarter: {{ $json.priorities }}\n\nTODAY'S MEETINGS:\n{{ $json.meetings }}\n\nUNREAD EMAILS FROM THE LAST 24 HOURS:\n{{ $json.emails }}\n\nNEWS ON WATCHLIST ({{ $json.watchlist }}):\n{{ $json.news }}\n\nReturn ONLY valid JSON with keys:\nheadline (one sentence: the single most important thing today),\nmeetings (array of {time, title, prep (one or two sentences: what to know or decide), watch_out}),\nmust_reply (array of {from, subject, why, suggested_reply (one line)}, at most 5),\ncan_ignore_count (number),\nnews (array of {headline, so_what}, at most 3),\nfocus_block (a suggestion for when to do deep work today, based on gaps in the calendar)."
+      },
+      "id": "919d4af6-4e3f-47d2-930d-6071aa2d2a9f",
+      "name": "Write brief with Claude",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-4-5"
+        },
+        "options": {
+          "maxTokensToSample": 4000,
+          "temperature": 0.2
+        }
+      },
+      "id": "3615fc66-6c0a-4cf6-9f13-9f04dc695edc",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1320,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Claude is asked for JSON only. This keeps the workflow alive even if it adds extra words.\nfunction parseAI(raw) {\n  const s = String(raw || '');\n  const m = s.match(/\\{[\\s\\S]*\\}/);\n  try { return JSON.parse(m ? m[0] : s); }\n  catch (e) { return { parse_error: s.slice(0, 400) }; }\n}\n\nconst b = parseAI($input.first().json.text);\nconst e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');\nconst html = `<div style=\"font-family:Arial,sans-serif;max-width:640px\">\n<p style=\"font-size:18px\"><b>${e(b.headline)}</b></p>\n<h3>Meetings</h3>${(b.meetings || []).map(m => `<p><b>${e(m.time)} \u00b7 ${e(m.title)}</b><br>${e(m.prep)}${m.watch_out ? `<br><i>Watch out: ${e(m.watch_out)}</i>` : ''}</p>`).join('') || '<p>No meetings.</p>'}\n<h3>Reply to these</h3>${(b.must_reply || []).map(m => `<p><b>${e(m.from)}</b>: ${e(m.subject)}<br>${e(m.why)}<br>Suggested: <i>${e(m.suggested_reply)}</i></p>`).join('')}\n<p>${e(b.can_ignore_count || 0)} other emails can wait.</p>\n<h3>Worth knowing</h3>${(b.news || []).map(n => `<p>${e(n.headline)}<br><i>${e(n.so_what)}</i></p>`).join('')}\n<h3>Focus block</h3><p>${e(b.focus_block)}</p></div>`;\nreturn [{ json: { html, headline: b.headline || 'Your day' } }];"
+      },
+      "id": "719e56db-729b-4c67-b326-71cc0d07d79e",
+      "name": "Format the brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1620,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Brief settings').first().json.send_to }}",
+        "subject": "=Today: {{ $json.headline }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "9c785606-ab8c-4a8b-ba97-dd77ec09845f",
+      "name": "Send the brief",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1840,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Every weekday 7am": {
+      "main": [
+        [
+          {
+            "node": "Brief settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brief settings": {
+      "main": [
+        [
+          {
+            "node": "Today in calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Today in calendar": {
+      "main": [
+        [
+          {
+            "node": "Unread emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unread emails": {
+      "main": [
+        [
+          {
+            "node": "Watchlist news",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Watchlist news": {
+      "main": [
+        [
+          {
+            "node": "Bundle the day",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bundle the day": {
+      "main": [
+        [
+          {
+            "node": "Write brief with Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write brief with Claude": {
+      "main": [
+        [
+          {
+            "node": "Format the brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format the brief": {
+      "main": [
+        [
+          {
+            "node": "Send the brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write brief with Claude",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

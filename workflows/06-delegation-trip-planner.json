@@ -1,0 +1,385 @@
+{
+  "name": "Delegation Trip Planner (visa checklist, rooming and itinerary)",
+  "versionId": "154fe167-2d55-41c2-ba35-a319508617c9",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Delegation Trip Planner\nThe organiser fills one form: destination, dates, fixed events and the traveller list. Claude builds the visa checklist by nationality (always marked to verify on the official source), the rooming list, a day by day itinerary with buffers, risks and a packing list. The master plan goes to the organiser, every traveller gets a row in the Visa Tracker, and a personal note per traveller is saved as a Gmail draft.\n\nBased on a real 16 person delegation to Johannesburg.\n\n**Sheet tab:** Visa Tracker\n\nBuilt by Bhagyshree Dangle",
+        "width": 560,
+        "height": 300,
+        "color": 5
+      },
+      "id": "47188cb8-32f7-4f48-ab96-dfd1c1a0aecc",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Plan a delegation trip",
+        "formDescription": "One line per traveller: Name | Nationality | Role | Email",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Trip name",
+              "requiredField": true,
+              "placeholder": "Johannesburg leadership visit"
+            },
+            {
+              "fieldLabel": "Destination",
+              "requiredField": true,
+              "placeholder": "Johannesburg, South Africa"
+            },
+            {
+              "fieldLabel": "Start date",
+              "fieldType": "date",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "End date",
+              "fieldType": "date",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Purpose and fixed events",
+              "fieldType": "textarea",
+              "placeholder": "Board meeting day 2 at 10am, site visit day 3"
+            },
+            {
+              "fieldLabel": "Travellers",
+              "fieldType": "textarea",
+              "requiredField": true,
+              "placeholder": "Priya Shah | Indian | CFO | priya@company.com"
+            },
+            {
+              "fieldLabel": "Room sharing allowed",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "No"
+                  },
+                  {
+                    "option": "Yes, same gender juniors only"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Organiser email",
+              "fieldType": "email",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "path": "trip-planner",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Thank you. The master plan will arrive in your inbox shortly."
+            }
+          }
+        }
+      },
+      "id": "b2514ee1-0963-4495-8b0d-3bcd166e0a38",
+      "name": "Trip form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "52599cfe-3f62-4799-853d-49d67b744f76"
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $json;\nconst travellers = String(f['Travellers'] || '').split('\\n').map(l => l.trim()).filter(Boolean);\nreturn { json: {\n  trip: f['Trip name'], destination: f['Destination'], start: f['Start date'], end: f['End date'],\n  purpose: f['Purpose and fixed events'], sharing: f['Room sharing allowed'] || 'No',\n  organiser: f['Organiser email'], travellers: travellers.join('\\n'),\n  traveller_list: travellers.map(l => { const [name, nationality, role, email] = l.split(/\\s*[|,]\\s*/); return { name, nationality, role, email }; })\n} };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "74bd0460-30fe-4903-a412-34ae91df06c8",
+      "name": "Read traveller list",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a corporate travel and events manager planning a delegation trip.\n\nTrip: {{ $json.trip }}\nDestination: {{ $json.destination }}\nDates: {{ $json.start }} to {{ $json.end }}\nPurpose and fixed events: {{ $json.purpose }}\n\nTravellers (name | nationality | role | email):\n{{ $json.travellers }}\n\nRules:\n- Visa guidance must be a CHECKLIST TO VERIFY, never a final answer. Name the official source to check for each nationality.\n- Rooming: the most senior roles get single rooms; others may share only if the organiser allows it ({{ $json.sharing }}).\n- Build a realistic day by day itinerary with buffer time for arrival, security and traffic.\n\nReturn ONLY valid JSON with keys:\nvisa (array of {nationality, likely_requirement, documents (array), lead_time_days (number), official_source}),\nrooming (array of {room, occupants (array of names), type}),\nitinerary (array of {date, items (array of {time, activity, location, who})}),\npacking_and_docs (array of strings),\nrisks (array of {risk, mitigation}),\ntraveller_notes (array of {name, personal_summary (2 sentences: what is special for this person)})."
+      },
+      "id": "c3877d9a-7cf1-41d8-a6ab-b560d9cbaad2",
+      "name": "Plan trip with Claude",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-4-5"
+        },
+        "options": {
+          "maxTokensToSample": 4000,
+          "temperature": 0.2
+        }
+      },
+      "id": "0f2cd3ff-7579-4402-bd6d-c3c501d99348",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        440,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Claude is asked for JSON only. This keeps the workflow alive even if it adds extra words.\nfunction parseAI(raw) {\n  const s = String(raw || '');\n  const m = s.match(/\\{[\\s\\S]*\\}/);\n  try { return JSON.parse(m ? m[0] : s); }\n  catch (e) { return { parse_error: s.slice(0, 400) }; }\n}\n\nconst p = parseAI($json.text);\nconst t = $('Read traveller list').item.json;\nconst e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');\nconst day = (p.itinerary || []).map(d => `<h3>${e(d.date)}</h3><table cellpadding=\"5\">${(d.items || []).map(i => `<tr><td><b>${e(i.time)}</b></td><td>${e(i.activity)}</td><td>${e(i.location)}</td><td><i>${e(i.who)}</i></td></tr>`).join('')}</table>`).join('');\nconst html = `<h1>${e(t.trip)}: ${e(t.destination)}</h1><p>${e(t.start)} to ${e(t.end)} \u00b7 ${t.traveller_list.length} travellers</p>\n<h2>Visa checklist (verify every line on the official source)</h2>${(p.visa || []).map(v => `<p><b>${e(v.nationality)}</b>: ${e(v.likely_requirement)}. Start ${e(v.lead_time_days)} days before. Docs: ${e((v.documents || []).join(', '))}. Verify: ${e(v.official_source)}</p>`).join('')}\n<h2>Rooming list</h2><ul>${(p.rooming || []).map(r => `<li>${e(r.room)} (${e(r.type)}): ${e((r.occupants || []).join(', '))}</li>`).join('')}</ul>\n<h2>Itinerary</h2>${day}<h2>Risks</h2><ul>${(p.risks || []).map(r => `<li><b>${e(r.risk)}</b>: ${e(r.mitigation)}</li>`).join('')}</ul>\n<h2>Packing and documents</h2><ul>${(p.packing_and_docs || []).map(x => `<li>${e(x)}</li>`).join('')}</ul>`;\nconst notes = Object.fromEntries((p.traveller_notes || []).map(n => [String(n.name).toLowerCase(), n.personal_summary]));\nconst visa = Object.fromEntries((p.visa || []).map(v => [String(v.nationality).toLowerCase(), v]));\nconst people = t.traveller_list.map(x => ({\n  trip: t.trip, name: x.name, nationality: x.nationality, role: x.role, email: x.email || '',\n  visa_requirement: visa[String(x.nationality).toLowerCase()]?.likely_requirement || 'Check',\n  apply_by_days_before: visa[String(x.nationality).toLowerCase()]?.lead_time_days ?? '',\n  visa_status: 'Not started', passport_copy: 'Pending', personal_note: notes[String(x.name).toLowerCase()] || ''\n}));\nreturn { json: { html, people, organiser: t.organiser, trip: t.trip } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "72c367e7-0b72-4908-bb3e-eb38a74c5b18",
+      "name": "Build master plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.organiser }}",
+        "subject": "=Master plan: {{ $json.trip }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "2c93503c-e5a0-4e91-9496-e55665acda55",
+      "name": "Send plan to organiser",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        960,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "people",
+        "options": {}
+      },
+      "id": "ee2b0747-37bd-45f4-b82f-5e692655f681",
+      "name": "One row per traveller",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        960,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Visa Tracker"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "e48af70c-b7cf-45e7-b35f-7acd81d71ec7",
+      "name": "Add to Visa Tracker",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1180,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e54a41b5-9396-42a4-9566-9c8ed9fa5792",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "ca00cc9e-60ba-4129-aa09-943e27d1db01",
+      "name": "Has email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1400,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Your trip: {{ $json.trip }}",
+        "emailType": "html",
+        "message": "=<p>Hi {{ $json.name.split(' ')[0] }},</p><p>{{ $json.personal_note }}</p><p>Visa: {{ $json.visa_requirement }}. Please send a clear passport copy as soon as you can so we can start.</p><p>Thank you</p>",
+        "options": {
+          "sendTo": "={{ $json.email }}"
+        }
+      },
+      "id": "88dd70d7-a175-4dba-9699-d635b07e3730",
+      "name": "Draft personal note",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1620,
+        40
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Trip form": {
+      "main": [
+        [
+          {
+            "node": "Read traveller list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read traveller list": {
+      "main": [
+        [
+          {
+            "node": "Plan trip with Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan trip with Claude": {
+      "main": [
+        [
+          {
+            "node": "Build master plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build master plan": {
+      "main": [
+        [
+          {
+            "node": "Send plan to organiser",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "One row per traveller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One row per traveller": {
+      "main": [
+        [
+          {
+            "node": "Add to Visa Tracker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to Visa Tracker": {
+      "main": [
+        [
+          {
+            "node": "Has email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has email?": {
+      "main": [
+        [
+          {
+            "node": "Draft personal note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Plan trip with Claude",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,345 @@
+{
+  "name": "Complaint RCA Agent (themes, 5 whys and CAPA tracker)",
+  "versionId": "8c91d3fa-01f9-4aa2-b37e-6aefdf312403",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Complaint RCA Agent\nEvery Monday it reads last week's complaints from Google Sheets, and Claude groups them into themes, runs a 5 whys on each and separates root causes from symptoms. It writes a CAPA tracker (corrective and preventive actions with owners and success measures), tags every complaint with its root cause, and emails leadership a one page summary.\n\n**Sheet tabs:** Complaints (id, date, channel, category, text, theme, root_cause, analysed_on), CAPA Tracker\n\nBuilt by Bhagyshree Dangle",
+        "width": 560,
+        "height": 300,
+        "color": 5
+      },
+      "id": "12efeca7-3985-4b54-ab47-a1f05a0d1b44",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "38a7239f-ab41-49e8-a9ae-8f18ebe64d03",
+      "name": "Every Monday 7am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Complaints"
+        },
+        "options": {}
+      },
+      "id": "72c68101-edca-42c1-9c88-edd7e4d0898a",
+      "name": "Read complaints",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(r => !String(r.analysed_on || '').trim() && String(r.text || '').trim());\nconst lines = rows.slice(0, 300).map(r => `[${r.id}] ${r.channel || 'unknown'} | ${r.category || 'none'} | ${String(r.text).replace(/\\s+/g, ' ').slice(0, 400)}`);\nif (!lines.length) return [];\nreturn [{ json: { count: lines.length, complaints: lines.join('\\n') } }];"
+      },
+      "id": "2a6d241b-2dda-47d5-93e5-7df5f2918e38",
+      "name": "Bundle new complaints",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a quality and continuous improvement lead trained in root cause analysis and CAPA.\n\nBelow are {{ $json.count }} customer complaints from the last 7 days, one per line as [id] channel | category | text.\n\n{{ $json.complaints }}\n\nGroup them into themes. For each theme run a short 5 whys and find the ROOT cause, not the symptom.\nClassify the root cause as people, process, system, policy or vendor.\n\nReturn ONLY valid JSON with keys:\nthemes (array of {theme, complaint_ids (array), root_cause, cause_type, five_whys (array of 5 short strings), severity (high, medium or low), corrective_action, preventive_action, owner_role, success_measure}),\ntop_insight (one sentence an executive should read first),\nquick_win (one action that can be done this week)."
+      },
+      "id": "c4c2f3de-aa3d-4986-b9dc-bb495bdbde66",
+      "name": "Find root causes with Claude",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-4-5"
+        },
+        "options": {
+          "maxTokensToSample": 4000,
+          "temperature": 0.2
+        }
+      },
+      "id": "d80e7c4d-ddf0-46f9-9f3a-1ce63dd3fde2",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        660,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Claude is asked for JSON only. This keeps the workflow alive even if it adds extra words.\nfunction parseAI(raw) {\n  const s = String(raw || '');\n  const m = s.match(/\\{[\\s\\S]*\\}/);\n  try { return JSON.parse(m ? m[0] : s); }\n  catch (e) { return { parse_error: s.slice(0, 400) }; }\n}\n\nconst ai = parseAI($input.first().json.text);\nconst themes = (ai.themes || []).sort((a, b) => (b.complaint_ids || []).length - (a.complaint_ids || []).length);\nconst total = themes.reduce((s, t) => s + (t.complaint_ids || []).length, 0) || 1;\nconst today = new Date().toISOString().slice(0, 10);\nconst capa = themes.map((t, i) => ({\n  capa_id: `CAPA-${today.replaceAll('-', '')}-${i + 1}`, raised_on: today, theme: t.theme,\n  complaints: (t.complaint_ids || []).length, share: Math.round((t.complaint_ids || []).length / total * 100) + '%',\n  root_cause: t.root_cause, cause_type: t.cause_type, severity: t.severity,\n  corrective_action: t.corrective_action, preventive_action: t.preventive_action,\n  owner_role: t.owner_role, success_measure: t.success_measure, status: 'Open'\n}));\nconst tags = [];\nthemes.forEach(t => (t.complaint_ids || []).forEach(id => tags.push({ id: String(id), theme: t.theme, root_cause: t.root_cause, analysed_on: today })));\nconst html = `<h2>Weekly complaint RCA: ${total} complaints, ${themes.length} root causes</h2><p><b>Read this first:</b> ${ai.top_insight || ''}</p><p><b>Quick win this week:</b> ${ai.quick_win || ''}</p>` +\n  capa.map(c => `<h3>${c.theme} (${c.complaints}, ${c.share}, ${c.severity})</h3><p><b>Root cause (${c.cause_type}):</b> ${c.root_cause}</p><p><b>Fix now:</b> ${c.corrective_action}<br><b>Stop it coming back:</b> ${c.preventive_action}<br><b>Owner:</b> ${c.owner_role} \u00b7 <b>Measure:</b> ${c.success_measure}</p>`).join('');\nreturn [{ json: { html, capa, tags, themes: themes.length } }];"
+      },
+      "id": "349f96b6-5843-47b8-b71a-6a9fa6745c2c",
+      "name": "Build CAPA plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "head.of.operations@yourcompany.com",
+        "subject": "=Complaint RCA: {{ $json.themes }} root causes found this week",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "84644a4e-13c5-446c-ac16-b4ebffe55fb3",
+      "name": "Email leadership summary",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "capa",
+        "options": {}
+      },
+      "id": "270ffd39-998f-47ad-a610-6f68c8864d99",
+      "name": "CAPA rows",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "CAPA Tracker"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "7600eedb-06fb-48c8-9916-aaf721c89f41",
+      "name": "Add to CAPA Tracker",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "tags",
+        "options": {}
+      },
+      "id": "c6ca9c0c-59bb-495e-8f4b-d768873edc25",
+      "name": "Complaint tags",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Complaints"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "6e18eda1-874f-4b8a-ae10-d2d5d8fe13c2",
+      "name": "Tag each complaint",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1420,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday 7am": {
+      "main": [
+        [
+          {
+            "node": "Read complaints",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read complaints": {
+      "main": [
+        [
+          {
+            "node": "Bundle new complaints",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bundle new complaints": {
+      "main": [
+        [
+          {
+            "node": "Find root causes with Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find root causes with Claude": {
+      "main": [
+        [
+          {
+            "node": "Build CAPA plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build CAPA plan": {
+      "main": [
+        [
+          {
+            "node": "Email leadership summary",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CAPA rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Complaint tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CAPA rows": {
+      "main": [
+        [
+          {
+            "node": "Add to CAPA Tracker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complaint tags": {
+      "main": [
+        [
+          {
+            "node": "Tag each complaint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Find root causes with Claude",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
