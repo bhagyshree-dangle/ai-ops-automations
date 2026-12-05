@@ -1,0 +1,7 @@
+Mohan Rao | Indian | Group CEO | mohan@example.com
+Aisha Al Mansoori | Emirati | CFO | aisha@example.com
+Daniel Okafor | Nigerian | COO | daniel@example.com
+Priya Shah | Indian | CHRO | priya@example.com
+Chen Wei | Chinese | Head of Supply Chain | chen@example.com
+Sara Khan | Pakistani | Analyst | sara@example.com
+Lina Haddad | Lebanese | Analyst | lina@example.com
