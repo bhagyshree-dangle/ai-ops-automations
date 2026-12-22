@@ -183,6 +183,10 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 .exhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:22px}
 .exhead .tag{font:700 13px Figtree,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--blush);border:1px solid var(--blush);border-radius:99px;padding:5px 12px}
 .exhead h3{font-size:clamp(20px,2.6vw,28px)}
+.blabel{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.blabel span{font:800 13px Unbounded,sans-serif;color:#2b0b17;background:var(--sun);width:26px;height:26px;border-radius:99px;display:grid;place-items:center;flex:none}
+.blabel b{font-size:16px}
+.blueset{display:grid;gap:20px}
 
 /* ===== Exhibit A: blueprint ===== */
 .blue{position:relative;border-radius:28px;padding:clamp(22px,4vw,40px);background:var(--ink);color:var(--bg);overflow:hidden;
@@ -190,7 +194,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     repeating-linear-gradient(0deg,color-mix(in srgb,var(--bg) 9%,transparent) 0 1px,transparent 1px 28px),
     repeating-linear-gradient(90deg,color-mix(in srgb,var(--bg) 9%,transparent) 0 1px,transparent 1px 28px);
 }
-.blue::before{content:"COMPLAINT RCA AGENT · SYSTEM MAP";position:absolute;top:18px;right:24px;font:700 11px Figtree,monospace;letter-spacing:.12em;opacity:.45}
+.blue::before{content:attr(data-map);position:absolute;top:18px;right:24px;font:700 11px Figtree,monospace;letter-spacing:.12em;opacity:.45}
 .bprow{display:flex;align-items:stretch;gap:0;margin-top:30px;position:relative}
 .bpnode{flex:1 1 170px;position:relative;padding:18px 16px 16px;border:1px dashed color-mix(in srgb,var(--bg) 45%,transparent);border-radius:4px}
 .bpnode::before,.bpnode::after{content:"";position:absolute;width:10px;height:10px;border-color:var(--sun);opacity:.9}
@@ -258,21 +262,65 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <p class="lede">Anyone can show you a run that finishes. These three exhibits show whether the thinking behind it holds up: how the system is actually wired, a real place it broke, and the questions I ask before I touch anything.</p>
 
     <div class="exhibit">
-      <div class="exhead"><span class="tag">Exhibit A</span><h3>How Complaint RCA Agent is actually wired</h3></div>
-      <div class="blue">
-        <div class="bprow">
-          <div class="bpnode"><div class="bpeyebrow">NODE 01 · SOURCE</div><h4>Data lives here</h4><p>Google Sheets, a Complaints tab. One row per complaint: id, date, channel, category, text. Filled all week, nothing else attached.</p></div>
-          <div class="bpjoin"><i>⟶</i></div>
-          <div class="bpnode"><div class="bpeyebrow">NODE 02 · RETRIEVAL</div><h4>What reaches Claude</h4><p>Only this week's untagged rows, bundled as plain text. Never the full sheet, never a system beyond what that row already holds.</p></div>
-          <div class="bpjoin"><i>⟶</i></div>
-          <div class="bpnode"><div class="bpeyebrow">NODE 03 · MODEL</div><h4>Claude's job</h4><p>Groups the batch into themes, runs a 5 whys per theme, classes the root cause as people, process, system, policy or vendor.</p></div>
-          <div class="bpjoin"><i>⟶</i></div>
-          <div class="bpnode human"><div class="bpeyebrow">NODE 04 · HUMAN GATE</div><h4>Where I sit</h4><p>The Monday leadership email is the review gate. Every CAPA tracker row opens for a person to action. Nothing closes itself.</p></div>
-          <div class="bpjoin"><i>⟶</i></div>
-          <div class="bpnode"><div class="bpeyebrow">NODE 05 · LOG</div><h4>What gets logged</h4><p>Theme, root cause and the date analysed get written back to the same row, so every decision leaves an audit trail.</p></div>
+      <div class="exhead"><span class="tag">Exhibit A</span><h3>How my three flagship builds are actually wired</h3></div>
+      <p class="lede" style="margin-bottom:24px">Not the flow pills, the plumbing underneath them: where the data sits, what Claude is allowed to see, where I sit in the loop, and what happens when something does not parse.</p>
+      <div class="blueset">
+        <div>
+          <div class="blabel"><span>1</span><b>Complaint RCA Agent</b></div>
+          <div class="blue" data-map="COMPLAINT RCA AGENT · SYSTEM MAP">
+            <div class="bprow">
+              <div class="bpnode"><div class="bpeyebrow">NODE 01 · SOURCE</div><h4>Data lives here</h4><p>Google Sheets, a Complaints tab. One row per complaint: id, date, channel, category, text. Filled all week, nothing else attached.</p></div>
+              <div class="bpjoin"><i>⟶</i></div>
+              <div class="bpnode"><div class="bpeyebrow">NODE 02 · RETRIEVAL</div><h4>What reaches Claude</h4><p>Only this week's untagged rows, bundled as plain text. Never the full sheet, never a system beyond what that row already holds.</p></div>
+              <div class="bpjoin"><i>⟶</i></div>
+              <div class="bpnode"><div class="bpeyebrow">NODE 03 · MODEL</div><h4>Claude's job</h4><p>Groups the batch into themes, runs a 5 whys per theme, classes the root cause as people, process, system, policy or vendor.</p></div>
+              <div class="bpjoin"><i>⟶</i></div>
+              <div class="bpnode human"><div class="bpeyebrow">NODE 04 · HUMAN GATE</div><h4>Where I sit</h4><p>The Monday leadership email is the review gate. Every CAPA tracker row opens for a person to action. Nothing closes itself.</p></div>
+              <div class="bpjoin"><i>⟶</i></div>
+              <div class="bpnode"><div class="bpeyebrow">NODE 05 · LOG</div><h4>What gets logged</h4><p>Theme, root cause and the date analysed get written back to the same row, so every decision leaves an audit trail.</p></div>
+            </div>
+            <div class="bpbranch"><div class="bpstem"></div></div>
+            <div class="bpfail"><div class="bpeyebrow">BRANCH · ON PARSE FAILURE</div><p>If Claude's reply does not parse as valid JSON, or a complaint cannot be matched to a theme, that row is left untagged on purpose. It resurfaces the following Monday instead of vanishing quietly or getting a guessed answer stapled to it.</p></div>
+          </div>
         </div>
-        <div class="bpbranch"><div class="bpstem"></div></div>
-        <div class="bpfail"><div class="bpeyebrow">BRANCH · ON PARSE FAILURE</div><p>If Claude's reply does not parse as valid JSON, or a complaint cannot be matched to a theme, that row is left untagged on purpose. It resurfaces the following Monday instead of vanishing quietly or getting a guessed answer stapled to it.</p></div>
+
+        <div>
+          <div class="blabel"><span>2</span><b>Hiring Copilot</b></div>
+          <div class="blue" data-map="HIRING COPILOT · SYSTEM MAP">
+            <div class="bprow">
+              <div class="bpnode"><div class="bpeyebrow">NODE 01 · SOURCE</div><h4>Data lives here</h4><p>Google Sheets, a Roles tab (role, job description, must haves, hiring manager email) plus a Candidates log that fills automatically.</p></div>
+              <div class="bpjoin"><i>⟶</i></div>
+              <div class="bpnode"><div class="bpeyebrow">NODE 02 · RETRIEVAL</div><h4>What reaches Claude</h4><p>The uploaded CV text, plus only that one role's job description and must haves. Never the full Roles tab, never a past candidate's record.</p></div>
+              <div class="bpjoin"><i>⟶</i></div>
+              <div class="bpnode"><div class="bpeyebrow">NODE 03 · MODEL</div><h4>Claude's job</h4><p>Scores each must have as met, partial or missing, quoting the exact CV line as evidence, then writes 3 interview questions that probe the gaps.</p></div>
+              <div class="bpjoin"><i>⟶</i></div>
+              <div class="bpnode human"><div class="bpeyebrow">NODE 04 · HUMAN GATE</div><h4>Where I sit</h4><p>A score of 75 or more gets the hiring manager a brief, and the interview invite only ever waits as a Gmail draft. Nobody is invited without a person reading it first.</p></div>
+              <div class="bpjoin"><i>⟶</i></div>
+              <div class="bpnode"><div class="bpeyebrow">NODE 05 · LOG</div><h4>What gets logged</h4><p>Every candidate, not only the shortlisted ones, is logged with score, strengths and gaps, so there is a record of everyone who applied.</p></div>
+            </div>
+            <div class="bpbranch"><div class="bpstem"></div></div>
+            <div class="bpfail"><div class="bpeyebrow">BRANCH · ON PARSE FAILURE</div><p>If Claude's reply does not parse as valid JSON, the candidate is not scored at all. No guess gets written to the Candidates sheet, and the row waits for a rerun instead of a made up number deciding someone's shortlist chances.</p></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="blabel"><span>3</span><b>Expense Policy Auditor</b></div>
+          <div class="blue" data-map="EXPENSE POLICY AUDITOR · SYSTEM MAP">
+            <div class="bprow">
+              <div class="bpnode"><div class="bpeyebrow">NODE 01 · SOURCE</div><h4>Data lives here</h4><p>A shared expenses mailbox. Employees forward a receipt, photo or PDF, nothing else attached.</p></div>
+              <div class="bpjoin"><i>⟶</i></div>
+              <div class="bpnode"><div class="bpeyebrow">NODE 02 · RETRIEVAL</div><h4>What reaches Claude</h4><p>Only that one receipt image, read with Claude vision for merchant, date, currency, total, guests and line items. Claude never sees the policy itself.</p></div>
+              <div class="bpjoin"><i>⟶</i></div>
+              <div class="bpnode"><div class="bpeyebrow">NODE 03 · CODE DECIDES</div><h4>Claude reads, code decides</h4><p>Code converts the total to AED and applies the actual policy: meal cap per person, hotel cap per night, alcohol, receipt age, signs of editing. Claude never judges the policy, only the receipt.</p></div>
+              <div class="bpjoin"><i>⟶</i></div>
+              <div class="bpnode human"><div class="bpeyebrow">NODE 04 · HUMAN GATE</div><h4>Where I sit</h4><p>Nothing gets paid from this workflow. Every claim lands in the Claims log for finance to review, and an out of policy claim gets the exact reason emailed back, not a silent rejection.</p></div>
+              <div class="bpjoin"><i>⟶</i></div>
+              <div class="bpnode"><div class="bpeyebrow">NODE 05 · LOG</div><h4>What gets logged</h4><p>Every claim, in or out of policy, is logged in Google Sheets with its decision and reason, building the same audit trail finance already expects.</p></div>
+            </div>
+            <div class="bpbranch"><div class="bpstem"></div></div>
+            <div class="bpfail"><div class="bpeyebrow">BRANCH · ON PARSE FAILURE</div><p>If a required field like the total cannot be read off the receipt, the claim is not auto approved or auto rejected. It is routed for manual review instead of a guessed number going into someone's reimbursement.</p></div>
+          </div>
+        </div>
       </div>
     </div>
 
