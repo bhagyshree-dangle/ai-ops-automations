@@ -55,7 +55,7 @@ nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-con
 .nl a.cta{background:var(--sun);color:#2b0b17}
 @media(max-width:720px){.nl a:not(.cta){display:none}}
 </style>
-<nav><a class="mark" href="#top"><i>BD</i>Bugs</a><div class="nl"><a href="#proof">Results</a><a href="#library">Workflows</a><a href="#method">Method</a><a href="#career">Career</a><a href="https://github.com/bhagyshree-dangle/ai-ops-automations">GitHub</a><a class="cta" href="#contact">Hire me</a></div></nav>
+<nav><a class="mark" href="#top"><i>BD</i>Bugs</a><div class="nl"><a href="#proof">Results</a><a href="#library">Workflows</a><a href="#rigor">Rigor</a><a href="#method">Method</a><a href="#career">Career</a><a href="https://github.com/bhagyshree-dangle/ai-ops-automations">GitHub</a><a class="cta" href="#contact">Hire me</a></div></nav>
 
 <style>
 .hero{position:relative;overflow:hidden;padding-bottom:clamp(40px,5vw,72px)}
@@ -174,6 +174,145 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <h2>Eight workflows. Every one runs, every one saves real hours.</h2>
     <p class="lede">Pick one. You get the problem, why I built it, the flow, the impact, and a live demo that runs the exact same Claude prompt the n8n workflow uses. Download the workflow and import it into n8n in two minutes.</p>
     <div class="lib"><div class="list" id="list" role="tablist" aria-label="Workflows"></div><article class="det" id="det" role="tabpanel"></article></div>
+  </div>
+</section>
+
+<style>
+/* ===== Exhibit shell ===== */
+.exhibit{margin-top:52px}
+.exhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.exhead .tag{font:700 13px Figtree,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--blush);border:1px solid var(--blush);border-radius:99px;padding:5px 12px}
+.exhead h3{font-size:clamp(20px,2.6vw,28px)}
+
+/* ===== Exhibit A: blueprint ===== */
+.blue{position:relative;border-radius:28px;padding:clamp(22px,4vw,40px);background:var(--ink);color:var(--bg);overflow:hidden;
+  background-image:
+    repeating-linear-gradient(0deg,color-mix(in srgb,var(--bg) 9%,transparent) 0 1px,transparent 1px 28px),
+    repeating-linear-gradient(90deg,color-mix(in srgb,var(--bg) 9%,transparent) 0 1px,transparent 1px 28px);
+}
+.blue::before{content:"COMPLAINT RCA AGENT · SYSTEM MAP";position:absolute;top:18px;right:24px;font:700 11px Figtree,monospace;letter-spacing:.12em;opacity:.45}
+.bprow{display:flex;align-items:stretch;gap:0;margin-top:30px;position:relative}
+.bpnode{flex:1 1 170px;position:relative;padding:18px 16px 16px;border:1px dashed color-mix(in srgb,var(--bg) 45%,transparent);border-radius:4px}
+.bpnode::before,.bpnode::after{content:"";position:absolute;width:10px;height:10px;border-color:var(--sun);opacity:.9}
+.bpnode::before{top:-1px;left:-1px;border-top:2px solid var(--sun);border-left:2px solid var(--sun)}
+.bpnode::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--sun);border-right:2px solid var(--sun)}
+.bpeyebrow{font:700 11px Figtree,monospace;letter-spacing:.1em;color:var(--sun);opacity:.9}
+.bpnode h4{font-size:15.5px;margin:8px 0 6px;color:var(--bg)}
+.bpnode p{margin:0;font-size:13.5px;line-height:1.5;color:var(--bg);opacity:.78}
+.bpjoin{flex:0 0 28px;display:flex;align-items:center;justify-content:center}
+.bpjoin i{font-style:normal;color:var(--sun);font-size:18px}
+.bpnode.human{background:color-mix(in srgb,var(--sun) 16%,transparent);border-style:solid;border-color:var(--sun)}
+.bpbranch{display:flex;justify-content:center;margin:0}
+.bpstem{width:1px;height:26px;background:repeating-linear-gradient(0deg,var(--sun) 0 6px,transparent 6px 12px);margin:0 auto}
+.bpfail{max-width:640px;margin:0 auto;padding:16px 22px;border:1px dashed var(--sun);border-radius:4px;text-align:left}
+.bpfail .bpeyebrow{color:var(--sun)}
+.bpfail p{margin:6px 0 0;font-size:13.5px;color:var(--bg);opacity:.85;line-height:1.55}
+@media(max-width:880px){.bprow{flex-direction:column}.bpjoin{transform:rotate(90deg);padding:2px 0}}
+
+/* ===== Exhibit B: case file ===== */
+.case{position:relative;margin-top:10px}
+.folder{position:relative;background:light-dark(#f3e3c2,#2a1a10);border-radius:4px 18px 18px 18px;padding:clamp(22px,4vw,38px);box-shadow:0 18px 40px -22px rgba(0,0,0,.45)}
+.folder::before{content:"FIELD POSTMORTEM";position:absolute;top:-17px;left:28px;background:light-dark(#e4cd98,#3a2615);color:light-dark(#5c3d14,#e8c98a);font:700 12px Figtree,monospace;letter-spacing:.1em;padding:6px 16px;border-radius:10px 10px 0 0}
+.stamp{position:absolute;top:18px;right:clamp(16px,4vw,34px);transform:rotate(-7deg);border:3px solid var(--blush);color:var(--blush);font:800 13px Unbounded,sans-serif;letter-spacing:.04em;padding:7px 14px;border-radius:8px;opacity:.85;text-align:center;line-height:1.2}
+.tdgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.td{padding:20px 22px;border-radius:14px;background:light-dark(#fffaf0,#3a2615);border:1px solid light-dark(#e2cd9e,#53371a)}
+.td h4{font:700 13px Figtree,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--blush);margin:0 0 8px}
+.td p{margin:0;color:light-dark(#5c4324,#e8d6b8);line-height:1.55}
+.tdsrc{margin-top:16px;font-size:13px;color:light-dark(#5c4324,#e8d6b8);opacity:.85}
+.tdsrc a{color:var(--blush);font-weight:700;text-decoration:none}
+@media(max-width:700px){.tdgrid{grid-template-columns:minmax(0,1fr)}.stamp{position:static;transform:rotate(-2deg);display:inline-block;margin-top:14px}}
+
+/* ===== Exhibit C: the board ===== */
+.corkwrap{position:relative;border-radius:28px;padding:clamp(26px,4vw,46px) clamp(18px,4vw,34px) clamp(34px,5vw,54px);
+  background:light-dark(#caa06a,#4a3521);
+  background-image:radial-gradient(color-mix(in srgb,#000 12%,transparent) 1px,transparent 1.3px);
+  background-size:13px 13px;
+}
+.board{column-count:2;column-gap:20px}
+.note{break-inside:avoid;margin:0 0 20px;padding:18px 18px 20px;border-radius:3px;box-shadow:0 10px 18px -10px rgba(0,0,0,.4);position:relative;font-family:Caveat,cursive}
+.note::before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:99px;background:radial-gradient(circle at 35% 30%,#ff8a80,#b71c1c);box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.note p{margin:0;font-size:21px;line-height:1.32;color:#3a2a10}
+.note b{display:block;font-size:16px;font-family:Figtree,sans-serif;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:#8a4a1c;margin-bottom:4px}
+.note:nth-child(1){background:#ffe794;transform:rotate(-2.4deg)}
+.note:nth-child(2){background:#ffd3dc;transform:rotate(1.6deg)}
+.note:nth-child(3){background:#fff3cf;transform:rotate(-1deg)}
+.note:nth-child(4){background:#ffe0e6;transform:rotate(2.2deg)}
+.note:nth-child(5){background:#ffeca6;transform:rotate(-1.8deg)}
+.note.key{background:#e8445f;transform:rotate(-1deg);box-shadow:0 14px 26px -12px rgba(0,0,0,.55)}
+.note.key::before{background:radial-gradient(circle at 35% 30%,#fff,#ccc)}
+.note.key p{color:#fff;font-size:23px}
+.note.key b{color:#ffe08a}
+.note:nth-child(7){background:#fff3cf;transform:rotate(1.4deg)}
+.note:nth-child(8){background:#ffd3dc;transform:rotate(-2deg)}
+.note:nth-child(9){background:#ffe794;transform:rotate(1.1deg)}
+.note:nth-child(10){background:#ffeca6;transform:rotate(-1.4deg)}
+@media(max-width:700px){.board{column-count:1}}
+
+.rigtabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:40px}
+.rigtabs a{text-decoration:none;font-weight:700;font-size:14px;padding:9px 16px;border-radius:99px;background:var(--bg2);color:var(--ink)}
+.rigtabs a:hover{background:var(--blush);color:#fff}
+</style>
+<section class="band" id="rigor">
+  <div class="wrap">
+    <h2>Open the case file on how I actually work</h2>
+    <p class="lede">Anyone can show you a run that finishes. These three exhibits show whether the thinking behind it holds up: how the system is actually wired, a real place it broke, and the questions I ask before I touch anything.</p>
+
+    <div class="exhibit">
+      <div class="exhead"><span class="tag">Exhibit A</span><h3>How Complaint RCA Agent is actually wired</h3></div>
+      <div class="blue">
+        <div class="bprow">
+          <div class="bpnode"><div class="bpeyebrow">NODE 01 · SOURCE</div><h4>Data lives here</h4><p>Google Sheets, a Complaints tab. One row per complaint: id, date, channel, category, text. Filled all week, nothing else attached.</p></div>
+          <div class="bpjoin"><i>⟶</i></div>
+          <div class="bpnode"><div class="bpeyebrow">NODE 02 · RETRIEVAL</div><h4>What reaches Claude</h4><p>Only this week's untagged rows, bundled as plain text. Never the full sheet, never a system beyond what that row already holds.</p></div>
+          <div class="bpjoin"><i>⟶</i></div>
+          <div class="bpnode"><div class="bpeyebrow">NODE 03 · MODEL</div><h4>Claude's job</h4><p>Groups the batch into themes, runs a 5 whys per theme, classes the root cause as people, process, system, policy or vendor.</p></div>
+          <div class="bpjoin"><i>⟶</i></div>
+          <div class="bpnode human"><div class="bpeyebrow">NODE 04 · HUMAN GATE</div><h4>Where I sit</h4><p>The Monday leadership email is the review gate. Every CAPA tracker row opens for a person to action. Nothing closes itself.</p></div>
+          <div class="bpjoin"><i>⟶</i></div>
+          <div class="bpnode"><div class="bpeyebrow">NODE 05 · LOG</div><h4>What gets logged</h4><p>Theme, root cause and the date analysed get written back to the same row, so every decision leaves an audit trail.</p></div>
+        </div>
+        <div class="bpbranch"><div class="bpstem"></div></div>
+        <div class="bpfail"><div class="bpeyebrow">BRANCH · ON PARSE FAILURE</div><p>If Claude's reply does not parse as valid JSON, or a complaint cannot be matched to a theme, that row is left untagged on purpose. It resurfaces the following Monday instead of vanishing quietly or getting a guessed answer stapled to it.</p></div>
+      </div>
+    </div>
+
+    <div class="exhibit">
+      <div class="exhead"><span class="tag">Exhibit B</span><h3>A system I built, breaking</h3></div>
+      <div class="case">
+        <div class="folder">
+          <div class="stamp">ROOT<br>CAUSE<br>FOUND</div>
+          <p class="lede" style="max-width:none;margin-top:4px">From a Clay deduplication workflow, not a borrowed example, because the point is showing how I actually find and fix my own mistakes.</p>
+          <div class="tdgrid">
+            <div class="td"><h4>What I expected</h4><p>A dedup step built to catch leads signing up through different channels under the same account. The rule matched on email domain plus a loose name similarity check. On a small test list it worked every single time.</p></div>
+            <div class="td"><h4>Where it failed</h4><p>Run against a few thousand real records, a VP and an SDR at the same company collapsed into one contact, because their names were formatted almost identically and they shared a domain. The merged row just looked like one person with two job titles, a normal looking data quirk, not an obvious bug. Nobody noticed for a few days.</p></div>
+            <div class="td"><h4>My diagnosis</h4><p>The rule only had one real signal behind it, a loose name match plus a shared domain, with nothing independent checking it before two records were allowed to become one. A run finishing clean only proves the rule executed. It proves nothing about whether it executed on the right people.</p></div>
+            <div class="td"><h4>What I changed</h4><p>Rebuilt the match logic to require a second independent signal before any automatic merge, and routed every borderline case to a manual review queue instead of letting the workflow decide alone. I also now pull a random sample of 20 to 30 merged records by hand before trusting a batch, the same sampling discipline I used auditing claims at WNS.</p></div>
+          </div>
+          <p class="tdsrc">Written up in full on <a href="https://linkedin.com/in/bhagyshree-dangle" target="_blank" rel="noopener">LinkedIn</a>, along with four more quiet failures caught the same way: a silent join broken by one renamed column, a lead scoring model drifting on unnormalised job titles, and a round robin race condition that only showed up when two leads landed ten seconds apart.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="exhibit">
+      <div class="exhead"><span class="tag">Exhibit C</span><h3>What I ask before I touch anything</h3></div>
+      <p class="lede" style="margin-bottom:20px">This is Shadow and Map from my method, pinned up as the actual questions. I do not open a build tool until I can answer all ten.</p>
+      <div class="corkwrap">
+        <div class="board">
+          <div class="note"><p>What does this process look like today, step by step, done by whoever actually does it, not whoever wrote the SOP.</p></div>
+          <div class="note"><p>Who does it now, and how long does one unit of it take them. A timed answer, not a guess.</p></div>
+          <div class="note"><p>How do you find out today when it has gone wrong. A signal already, or does nobody know until a customer says so.</p></div>
+          <div class="note"><p>What data already exists for this, where does it actually live, and who can grant access without a three week ticket.</p></div>
+          <div class="note"><p>How current does that data need to be. Last quarter's number is not this morning's number.</p></div>
+          <div class="note key"><b>Ask this first</b><p>What does a wrong answer cost here. Annoying, expensive or dangerous. The question that separates deployment thinking from demo thinking.</p></div>
+          <div class="note"><p>Who signs off before anything reaches a customer or a leadership inbox.</p></div>
+          <div class="note"><p>What has already been tried for this, and why did it stop.</p></div>
+          <div class="note"><p>What does success look like in 90 days. A number, not a feeling.</p></div>
+          <div class="note"><p>What would make you kill this project outright, before a single dirham gets spent building it.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rigtabs"><a href="#library">See the workflow this all sits inside</a><a href="mailto:bhagyshreed12@gmail.com">Ask me about any of this</a></div>
   </div>
 </section>
 
